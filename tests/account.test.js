@@ -16,7 +16,8 @@ test('preference validation permits extension keys and rejects unsafe reserved v
 test('local shifts are isolated per account and the original local workspace is preserved',()=>{
   const values=new Map();const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
   const legacy=repositoryFor(null,storage),alice=repositoryFor('alice',storage),bob=repositoryFor('bob',storage);
-  const a=initial();a.rates[0].name='Alice only';alice.save(a);
+  assert.equal(alice.exists(),false);assert.equal(legacy.exists(),false);
+  const a=initial();a.rates[0].name='Alice only';alice.save(a);assert.equal(alice.exists(),true);assert.equal(bob.exists(),false);
   assert.equal(alice.load().rates[0].name,'Alice only');assert.equal(bob.load().rates[0].name,'My part-time job');
   const old=initial();old.rates[0].name='Original browser data';legacy.save(old);
   assert.equal(legacy.load().rates[0].name,'Original browser data');assert.equal(alice.load().rates[0].name,'Alice only');

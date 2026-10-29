@@ -1,6 +1,6 @@
 # Shift Pay Tracker
 
-**Phase 2 source is prepared locally.** For accounts, admin whitelisting, profiles, persistent preferences, schema/API details and activation steps, read [PHASE2.md](PHASE2.md). No Supabase project is connected yet; the existing live deployment is still Phase 1.
+**Phase 2 adds accounts, admin whitelisting, profiles and persistent preferences.** See [PHASE2.md](PHASE2.md) for the schema, APIs and setup details. Account-enabled deployments require the public Supabase project configuration in GitHub Actions variables. Financial records remain local to each browser and signed-in user.
 
 Live app: https://muffin4lol.github.io/shift-pay-tracker/
 

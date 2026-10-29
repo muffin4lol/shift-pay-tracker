@@ -2,7 +2,7 @@
 
 ## Delivery and scope
 
-Phase 2 is implemented in the `phase-2-accounts` local branch, with the setup steps below. There is no connected Supabase project yet, so hosted authentication, mail delivery and live authorization are **not activated or verified**. The existing GitHub Pages deployment has not been changed by this phase.
+Phase 2 is implemented with the setup steps below. Public connection values have been configured for the owner’s Supabase project; its database endpoint and email/confirmation settings were checked remotely. The owner confirmed the administrator bootstrap and both Auth hooks are enabled. Creating the first app account and validating email delivery still require the owner to complete signup. See GitHub Actions for the current deployment result.
 
 The frontend remains React + Vite, deployable to GitHub Pages. Supabase supplies Auth, PostgreSQL and a JWT-protected REST API. No custom password database, server secrets or paid application server is needed in the frontend. Supabase manages password hashing and refresh token rotation. Use the platform's email/password provider; OAuth is not included in this release.
 
@@ -204,7 +204,7 @@ Authenticate Git if necessary using GitHub Desktop, Git Credential Manager or `g
 
 4. Open a pull request from `phase-2-accounts` to `main` in GitHub, review the database/setup steps, then merge. The workflow tests and builds PRs without deployment; pushes to `main` test/build/deploy.
 5. Verify green jobs under Actions and open `https://muffin4lol.github.io/shift-pay-tracker/`. The deployed release should now show Sign in before the tracker. Finish the live smoke checks above.
-6. Before the switch, export your Phase 1 shifts from **Settings → Download JSON backup**. After signing into your account, restore that backup to migrate your records into your account-specific local workspace. This is an explicit per-device operation; no anonymous/shared browser records are automatically copied to a user.
+6. Before the switch, export your Phase 1 shifts from **Settings → Download JSON backup**. After signing into your account, restore that backup to migrate your records into your account-specific local workspace. If you did not export before the switch, Account → Download original browser backup lets you recover the original records from the same browser; then restore them under Settings. This is an explicit per-device operation; no anonymous/shared browser records are automatically copied to a user.
 
 ## Implementation sequence and file map
 

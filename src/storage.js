@@ -13,7 +13,7 @@ for(const key of ['sunday','holiday']){const r=data.rules?.[key];assert(r&&['fla
 // Replace this adapter with an authenticated remote repository to introduce cloud sync.
 export function repositoryFor(userId = null, storage = localStorage) {
   const key = userId ? `${KEY}:user:${userId}` : KEY;
-  return {load(){const raw=storage.getItem(key);return raw?validate(JSON.parse(raw)):initial();},
+  return {exists(){return storage.getItem(key)!==null;},load(){const raw=storage.getItem(key);return raw?validate(JSON.parse(raw)):initial();},
     save(data){validate(data);storage.setItem(key,JSON.stringify(data));}};
 }
 export const repository={load(){return repositoryFor().load();},save(data){return repositoryFor().save(data);}};
