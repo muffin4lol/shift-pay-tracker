@@ -1,29 +1,15 @@
-# Delivery status · 29 October 2026
+# Phase 2 delivery status · 29 October 2026
 
-Live app: https://muffin4lol.github.io/shift-pay-tracker/
+- Prepared locally on `phase-2-accounts`; not pushed or deployed in this phase.
+- No Supabase project is connected. The owner requested code and a setup guide.
+- Authentication, admin whitelist UI, profile editing and persistent JSON preferences are implemented with Supabase integration and a PostgreSQL migration.
+- Actual schema and function authorization are exercised in PostgreSQL through PGlite using a minimal Supabase identity stub.
+- 36 automated tests pass, including 15 database authorization/persistence subtests and the original pay tests.
+- Production build succeeds. Public configuration is validated; required-auth builds reject missing configuration and service-role/secret keys.
+- Browser QA: original browser-only mode, the unconfigured Account panel, protected login screen and phone-width login layout were inspected. The login UI preview uses a placeholder localhost project configuration; it does not simulate a working hosted login.
+- Hosted Auth email confirmation, password login/recovery, JWT issuance and refresh require a real project and the acceptance checklist in PHASE2.md. They have not been verified end to end here.
+- Profiles and preferences use cloud storage once configured. Financial shift records remain local, separated by signed-in user ID.
+- Existing public Phase 1 site remains at https://muffin4lol.github.io/shift-pay-tracker/ .
+- Phase 1 successful deployment: https://github.com/muffin4lol/shift-pay-tracker/actions/runs/40901746670 .
 
-Source: https://github.com/muffin4lol/shift-pay-tracker
-
-Successful initial test, build and deployment run: https://github.com/muffin4lol/shift-pay-tracker/actions/runs/40901112957
-
-## Verified
-
-- All 15 unit tests pass.
-- Vite production build passes locally and in GitHub Actions.
-- GitHub Pages build and deployment jobs both completed successfully.
-- Public URL opens the React app with its styles and navigation.
-- Browser check: adding an eight-hour shift at €14.15 produces €113.20 and updates the dashboard.
-- Browser check: that shift survives refreshing the page.
-- Browser check: entering a €100 payment against the €113.20 estimate shows a €13.20 shortfall.
-- App opens with empty records on the public origin; sample QA records were used only on localhost and are not included in source or deployed data.
-- Source uploaded via GitHub's signed-in browser interface because terminal Git had no saved credentials. Local Git history is synchronized with the public repository.
-- GitHub Pages configured to use GitHub Actions. Every push to main runs tests, builds, then deploys; pull requests run test/build only.
-
-## Limits
-
-- Responsive layouts are implemented; physical-phone acceptance testing was not performed.
-- JSON validation and CSV generation are tested as utilities. Full browser file download/restore acceptance testing remains a recommended user check.
-- No backend, account login, cross-device sync, tax calculation or offline PWA.
-- GitHub Actions reported non-blocking runtime deprecation notices for bundled action versions and the ubuntu-latest migration. The initial deployment succeeded.
-
-See README.md for all calculation assumptions, backup/privacy details, exact setup and deployment instructions, backend migration notes and future ideas.
+Start with PHASE2.md for architecture, database models, exact API endpoints, security controls, owner setup and publication instructions. README.md retains the Phase 1 pay logic and backup/deployment instructions.
