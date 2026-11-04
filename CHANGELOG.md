@@ -1,0 +1,33 @@
+# Release notes
+
+## Phase 4 — Earnings Summary and Date Range Reports
+
+Released: 4 November 2026
+
+### Added
+
+- **Total Money Earned** at the top of Overview, showing all recorded shift earnings by default in the selected currency.
+- **Monthly breakdown** grouped by year, including zero-earnings months between the report endpoints.
+- Inclusive **From / To** filtering and **Clear dates** to return to all time.
+- Quick presets: **This Month**, **Last Month**, **Last 3 Months**, and **This Year**.
+- Helpful reversed-date validation and the empty state **No earnings found for this period**.
+- Responsive layouts and pagination for long monthly reports.
+
+### Calculation and date rules
+
+- Earnings are the stored estimated **gross shift pay**, including premiums. Actual payouts and estimated net pay remain in their existing views.
+- Each currency is reported separately; no currency conversion is assumed.
+- Integer-cent totals are calculated in the data layer with overflow checks in one pass over shifts plus the months displayed.
+- Shifts belong to their recorded start date, including overnight shifts. Calendar arithmetic and month formatting avoid timezone drift.
+- This Month and This Year end today. Last Month covers the complete previous calendar month. Last 3 Months covers the current month through today plus the two previous months.
+- All time includes every recorded shift, including future roster entries. No database migration or additional user setup is required.
+
+### Validation
+
+- All **68 tests** passed, including nine reporting tests covering totals, currencies, monthly gaps, year boundaries, date ranges, invalid inputs, presets, timezones and 50,000 records.
+- Production build and GitHub Pages deployment passed.
+- Desktop and phone layouts were checked. The live account report was verified against its existing 12 recorded shifts.
+
+### Use
+
+Open Overview. Choose a preset or enter From / To dates, then select Show monthly breakdown. Use Clear dates to return to all time.
