@@ -1,5 +1,13 @@
 # Release notes
 
+## Revenue payroll sync — Chrome prototype
+
+- Added a downloadable Manifest V3 extension and setup guide to Payouts. Login remains directly on Revenue.
+- Added user-initiated read-only payroll collection, a review screen, EUR job/period mapping, duplicate prevention and correction handling.
+- Added gross payroll reconciliation, statutory deductions and reported net, kept separate from confirmed bank receipts.
+- Imported records use existing account cloud storage and are included in JSON backups and CSV exports. No SQL migration required.
+- Automated parser, import, worker-message isolation, expiry and cross-device persistence tests added. Live authenticated Revenue navigation is pending user-supervised verification.
+
 ## Tax section removed
 
 - Removed the Tax tab, tax setup, source verification and net-pay calculator from desktop and mobile.

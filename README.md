@@ -185,3 +185,11 @@ Select **Show monthly breakdown** to see months grouped by year. Months with no 
 `src/reports.js` is the aggregation/data-query layer: one pass over shifts plus one pass over the calendar months (`O(shifts + months)`). It sums integer cents with safe-integer overflow checks and never recalculates historic pay snapshots. Shift dates remain date-only calendar values, including overnight shifts; UTC is used for calendar arithmetic/display to avoid timezone shifts. The existing Supabase workspace already supplies these records, so no new SQL, schema changes, stored reports or permissions are required. Report filters are temporary view state, not account settings.
 
 `tests/reports.test.js` covers totals, currencies, monthly gaps/year boundaries, inclusive/single-ended/empty ranges, presets, invalid dates, money precision, 50,000 records and equivalent results in Dublin/Los Angeles/Auckland timezones. Run `npm test` and `npm run build` before deploying with the existing GitHub Pages workflow.
+
+## Revenue payroll sync prototype
+
+Payouts now includes **Sync payslips with Revenue**. Install the unpacked desktop Chrome extension first; its download and setup guide are available in Payouts. See [the full setup, privacy, limitations and live acceptance checklist](extension/revenue-sync/README.md).
+
+You log in on Revenue yourself. The helper navigates recognised payroll pages, collects individual rows and returns them for review. Choose the matching EUR rate and verify covered dates before saving. Imports use the existing private workspace cloud sync; no SQL migration is required. New/corrected/unchanged records are distinguished and repeat imports do not create duplicates. Gross payroll reconciliation and reported deductions are separate from confirmed bank payments. JSON backup and CSV export include imported records.
+
+`npm run build` first packages the extension and setup page. Packaging requires the `zip` command (included on macOS and GitHub's Ubuntu runners). Reload an unpacked extension after source changes. The Revenue site is not an official supported API integration; the current prototype is tested using fixtures and mocked extension messaging. Authenticated Revenue navigation still needs a user-supervised live acceptance test.
