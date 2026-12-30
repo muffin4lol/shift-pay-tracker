@@ -7,10 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  # Fresh group releases the stale serialized run left by cancelled deployments.
-  group: shiftpay-pages-v2-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   build:
     # Use a separate hosted pool while Ubuntu jobs are stuck awaiting runners.
@@ -37,6 +33,10 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
+    # Serialize publishing only. A stale deploy must not prevent tests/builds.
+    concurrency:
+      group: shiftpay-publish-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: macos-15
     timeout-minutes: 10
     permissions:
