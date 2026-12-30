@@ -1,5 +1,12 @@
 # Release notes
 
+## Tax section removed
+
+- Removed the Tax tab, tax setup, source verification and net-pay calculator from desktop and mobile.
+- Removed the retired tax UI, engine and tax tables from the application source.
+- Earnings reports continue to show gross shift estimates; payouts and cloud syncing are unchanged.
+- Existing saved tax settings remain compatible with cloud workspaces and JSON backups; no user data is deleted.
+
 ## Phase 4 — Earnings Summary and Date Range Reports
 
 Released: 4 November 2026

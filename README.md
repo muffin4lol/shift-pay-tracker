@@ -1,6 +1,6 @@
 # Phase 3 update
 
-Cloud workspace sync and Irish 2026 tax estimates are implemented. **Apply the new SQL migration before deploying this release.** See [PHASE3.md](PHASE3.md) for the storage audit, setup, assumptions, sources and two-device acceptance test. Older local-only descriptions below describe Phase 1/2 behavior.
+Cloud workspace sync is implemented. The Tax section has been removed; earnings are gross estimates. **Apply the new SQL migration before deploying this release.** See [PHASE3.md](PHASE3.md) for the storage audit, setup, assumptions, sources and two-device acceptance test. Older local-only descriptions below describe Phase 1/2 behavior.
 
 # Shift Pay Tracker
 
@@ -158,7 +158,6 @@ The `repository` interface in `src/storage.js` owns persistence. Keep `pay.js` p
 ## Future improvements
 
 - Encrypted backups and cloud sync for financial shift records with per-user access controls.
-- Tax and pension estimates configured for the user's circumstances.
 - PDF payslip exports and attachment support.
 - Overtime rules and split-at-midnight premiums.
 - Offline installable PWA and shift reminders.
@@ -177,7 +176,7 @@ The entire batch is validated and saved in one browser-storage write. Any invali
 
 ## Phase 4: earnings summary and date range reports
 
-Overview now starts with **Total Money Earned**, all time by default. It sums the stored gross shift estimates (including premiums) in the selected currency; actual payouts and estimated net pay remain in their existing views. Different currencies are never added together or converted.
+Overview now starts with **Total Money Earned**, all time by default. It sums the stored gross shift estimates (including premiums) in the selected currency; actual payouts remain in the Payouts view. Different currencies are never added together or converted.
 
 Use **From** and **To** to filter inclusively; either endpoint can be left open. **Clear dates** returns to all time. Presets: **This Month** (month start through today), **Last Month** (the complete previous calendar month), **Last 3 Months** (the current month through today plus the two preceding calendar months), **This Year** (1 January through today). The default all-time view includes all recorded shifts, including future-dated roster entries, consistent with the existing shift-estimate model.
 
