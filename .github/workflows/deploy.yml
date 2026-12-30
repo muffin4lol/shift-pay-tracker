@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    # Pin a supported image rather than following ubuntu-latest migrations.
-    runs-on: ubuntu-24.04
+    # Use a separate hosted pool while Ubuntu jobs are stuck awaiting runners.
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: macos-15
     timeout-minutes: 10
     permissions:
       pages: write
