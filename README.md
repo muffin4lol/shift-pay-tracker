@@ -186,10 +186,10 @@ Select **Show monthly breakdown** to see months grouped by year. Months with no 
 
 `tests/reports.test.js` covers totals, currencies, monthly gaps/year boundaries, inclusive/single-ended/empty ranges, presets, invalid dates, money precision, 50,000 records and equivalent results in Dublin/Los Angeles/Auckland timezones. Run `npm test` and `npm run build` before deploying with the existing GitHub Pages workflow.
 
-## Revenue payroll sync prototype
+## Backend Revenue payroll sync
 
-Payouts now includes **Sync payslips with Revenue**. Install the unpacked desktop Chrome extension first; its download and setup guide are available in Payouts. See [the full setup, privacy, limitations and live acceptance checklist](extension/revenue-sync/README.md).
+Payouts uses a separate authenticated browser backend: click Sync, log in through an inline private Revenue browser, then the backend automatically collects payroll and saves it to the account workspace. No extension or helper popup is used. Confirm the EUR job and covered-period rule first. Multiple employments require a first-time selection. Existing imported records and bank payouts are preserved.
 
-You log in on Revenue yourself. The helper navigates recognised payroll pages, collects individual rows and returns them for review. Choose the matching EUR rate and verify covered dates before saving. Imports use the existing private workspace cloud sync; no SQL migration is required. New/corrected/unchanged records are distinguished and repeat imports do not create duplicates. Gross payroll reconciliation and reported deductions are separate from confirmed bank payments. JSON backup and CSV export include imported records.
+See [server/README.md](server/README.md) for local setup, API, privacy model, Docker hosting, tests and live acceptance. Set frontend `VITE_REVENUE_BACKEND_URL` (GitHub variable `REVENUE_BACKEND_URL`) after provisioning a trusted HTTPS backend. No database migration or service-role key is required. GitHub Pages alone cannot run Chromium. The feature stays disabled until its backend and account authentication are configured.
 
-`npm run build` first packages the extension and setup page. Packaging requires the `zip` command (included on macOS and GitHub's Ubuntu runners). Reload an unpacked extension after source changes. The Revenue site is not an official supported API integration; the current prototype is tested using fixtures and mocked extension messaging. Authenticated Revenue navigation still needs a user-supervised live acceptance test.
+The full browser journey passes against synthetic pages; live authenticated Revenue navigation and Docker-host compatibility remain pending verification. This is browser automation rather than an official employee Revenue API.

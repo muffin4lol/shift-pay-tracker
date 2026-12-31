@@ -1,17 +1,16 @@
-(() => {
-  const normalize=s=>String(s||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
-  function money(value){
+export const normalize=s=>String(s||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+export function money(value){
     const raw=normalize(value).replace(/€/g,'').trim();
     if(!/^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{2})?$/.test(raw))throw Error(`Unrecognised money value: ${raw.slice(0,30)}`);
     const negative=raw.startsWith('-'),[whole,fraction='00']=raw.replace('-','').replaceAll(',','').split('.');
     const result=Number(whole)*100+Number(fraction);if(!Number.isSafeInteger(result)||result>1_000_000_000)throw Error('Payroll amount is too large');return negative?-result:result;
   }
-  function calendar(value){
+export function calendar(value){
     const m=normalize(value).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)throw Error('Expected a DD/MM/YYYY pay date');
     const iso=`${m[3]}-${m[2]}-${m[1]}`,d=new Date(iso+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==iso)throw Error('Invalid pay date');return iso;
   }
   const HEADERS={payDate:'pay date',gross:'gross pay',incomeTax:'income tax paid',usc:'usc paid',prsi:'employee prsi paid',lpt:'lpt deducted'};
-  function parseTable(headers,rows,employer,year){
+export function parseTable(headers,rows,employer,year){
     const names=headers.map(h=>normalize(h).toLowerCase());
     const positions=Object.fromEntries(Object.entries(HEADERS).map(([k,label])=>[k,names.indexOf(label)]));
     if(Object.values(positions).some(i=>i<0))throw Error('Payroll table columns changed or are incomplete. No data imported.');
@@ -28,5 +27,3 @@
     }
     if(!result.length)throw Error('No individual payroll rows on this page');return result;
   }
-  globalThis.ShiftpayRevenueParser=Object.freeze({normalize,money,calendar,parseTable});
-})();

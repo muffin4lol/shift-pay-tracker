@@ -40,6 +40,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           VITE_REQUIRE_AUTH: ${{ vars.REQUIRE_AUTH }}
+          VITE_REVENUE_BACKEND_URL: ${{ vars.REVENUE_BACKEND_URL }}
       - uses: actions/configure-pages@v5
       # Use Python's GNU-format tar writer so the temporary Mac runner does
       # not need a persistent Homebrew/GNU tar installation.

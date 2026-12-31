@@ -1,5 +1,13 @@
 # Release notes
 
+## Backend Revenue sync implementation
+
+- Replaced the Chrome extension and download/helper UI with an inline, account-bound backend browser session.
+- Added automatic PAYE navigation, payroll pagination and cloud imports after user login/verification.
+- Added first-time employment selection, confirmed pay-period rules, cancellation/expiry cleanup, bounded inputs, origin restrictions and optimistic cloud merging.
+- Added Docker configuration and hosting guide. Existing imported payroll and manual payouts are preserved; no SQL migration is required.
+- 76 tests and an isolated Chromium test against synthetic Revenue pages pass. Real authenticated Revenue and the production Docker host are not yet verified; public use requires a configured HTTPS backend.
+
 ## Revenue payroll sync — Chrome prototype
 
 - Added a downloadable Manifest V3 extension and setup guide to Payouts. Login remains directly on Revenue.

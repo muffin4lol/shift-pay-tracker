@@ -26,6 +26,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           VITE_REQUIRE_AUTH: ${{ vars.REQUIRE_AUTH }}
+          VITE_REVENUE_BACKEND_URL: ${{ vars.REVENUE_BACKEND_URL }}
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

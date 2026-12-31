@@ -1,0 +1,17 @@
+{
+  "name": "shiftpay-revenue-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.js",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node smoke/browser.mjs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -8,8 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
-    "prebuild": "node scripts/package-revenue-extension.mjs",
-    "package:extension": "node scripts/package-revenue-extension.mjs"
+    "backend": "npm --prefix server start"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

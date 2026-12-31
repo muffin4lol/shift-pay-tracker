@@ -4,5 +4,5 @@ dist/
 .env*
 !.env.example
 *.log
-public/revenue-sync-extension.zip
-public/revenue-sync-setup.html
+!.env.example
+!server/.env.example
