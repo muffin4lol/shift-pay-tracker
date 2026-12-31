@@ -34,3 +34,10 @@ test('explicit update preserves other manual payouts and validation round-trips 
   assert.throws(()=>applyPayslip([manual],{...draft,targetId:'missing'}),/no longer/);
   assert.throws(()=>applyPayslip([],{...draft,week:''}));assert.throws(()=>applyPayslip([],{...draft,amount:1.23}));
 });
+
+test('side-by-side payslip net pay and a credit-transfer date ignore adjacent labelled YTD deductions',()=>{
+ const result=parsePayslip('This Week Year to Date Payment\nTaxable gross pay € 500.00 Taxable gross pay € 5,000.00\nNet pay € 432.10 USC € 20.00\nPaid by Credit transfer 31/12/2026');
+ assert.equal(result.amount,43210);assert.equal(result.date,'2026-12-31');assert.equal(result.currency,'EUR');
+ assert.equal(parsePayslip('Net pay € 432.10 € 5,000.00').amount,null);
+ assert.equal(parsePayslip('Net pay € 432.10 YTD € 5,000.00').amount,null);
+});

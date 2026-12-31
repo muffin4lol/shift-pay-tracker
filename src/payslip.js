@@ -23,8 +23,14 @@ export function parsePayslip(text){
     const net=line.match(/^(?:total\s+)?(?:net\s+pay(?:ment)?|net\s+wages|take[ -]?home\s+pay|amount\s+(?:paid|payable)|payment\s+amount)\b\s*[:\-]?\s*(.*)$/i);
     if(net&&!/\b(?:ytd|year.to.date)\b/i.test(line)){
       const tail=net[1]||lines[i+1]||'';
-      try{amounts.push(moneyFromText(tail));}catch{}
+      // A spatial row may include a labelled deduction from the adjacent YTD
+      // column. Accept only a known new label after net pay, never a second
+      // unlabelled amount (which could be current/YTD ambiguity).
+      const current=tail.split(/\s+(?=(?:USC|PAYE|PRSI|LPT|Income Tax|Tax(?: Paid)?|Pension)\b)/i)[0];
+      try{amounts.push(moneyFromText(current));}catch{}
     }
+    const paid=line.match(/^Paid\s+by\s+(?:credit\s+transfer|bank\s+transfer|cheque|cash)\s+(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}|\d{4}-\d{2}-\d{2})$/i);
+    if(paid){const d=calendar(paid[1]);if(d)dates.push(d);}
     for(const [label,target] of [[/^(?:pay(?:ment)?\s+date|date\s+paid)\s*:?\s*(.*)$/i,dates],[/^(?:pay\s+)?period\s+end(?:ing)?\s*:?\s*(.*)$/i,ends]]){
       const match=line.match(label);if(match){const d=calendar(match[1]||lines[i+1]||'');if(d)target.push(d);}
     }

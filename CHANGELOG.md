@@ -1,3 +1,9 @@
+## Payslip column-layout compatibility
+
+- Recognise labelled net pay when a separate deduction column shares the same PDF row. Unlabelled current/YTD ambiguity still requires manual entry.
+- Recognise payment dates beside Paid by Credit transfer, Bank transfer, Cheque or Cash.
+- Added an anonymised regression test and verified manual payout update, repeat import and duplicate rejection with a supplied payslip in an isolated local preview.
+
 ## Manual payouts and payslip PDF import
 
 - Restored manual payout entry as the primary Payouts action and paused Revenue browser sync in the UI.
