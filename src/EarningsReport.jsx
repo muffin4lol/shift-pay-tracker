@@ -1,6 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import {ChevronDown,ChevronLeft,ChevronRight,ChevronUp} from 'lucide-react';
 import {earningsReport,earningsPreset} from './reports.js';
+import FloatingDatePicker from './components/FloatingDatePicker.jsx';
 const money=(amount,currency)=>new Intl.NumberFormat('en-IE',{style:'currency',currency}).format(amount/100);
 const monthName=month=>new Intl.DateTimeFormat('en-IE',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2000,month-1,1)));
 const pageSize=24;
@@ -20,8 +21,8 @@ export default function EarningsReport({shifts,currency}){
       </div>
       <div className="earnings-controls">
         <form className="earnings-range" onSubmit={e=>e.preventDefault()} aria-label="Earnings date range">
-          <label>From<input type="date" value={range.from} aria-invalid={!!error} aria-describedby={error?'earnings-error':undefined} onChange={e=>change({...range,from:e.target.value})}/></label>
-          <label>To<input type="date" value={range.to} aria-invalid={!!error} aria-describedby={error?'earnings-error':undefined} onChange={e=>change({...range,to:e.target.value})}/></label>
+          <label>From<FloatingDatePicker value={range.from} roleLabel="Start date" ariaLabel="Earnings from date" ariaInvalid={!!error} ariaDescribedBy={error?'earnings-error':undefined} onChange={v=>change({...range,from:v})}/></label>
+          <label>To<FloatingDatePicker value={range.to} roleLabel="End date" ariaLabel="Earnings to date" ariaInvalid={!!error} ariaDescribedBy={error?'earnings-error':undefined} onChange={v=>change({...range,to:v})}/></label>
         </form>
         <div className="earnings-presets" aria-label="Quick earnings periods">{['This Month','Last Month','Last 3 Months','This Year'].map(name=><button key={name} type="button" onClick={()=>change(earningsPreset(name))}>{name}</button>)}</div>
         <button className="earnings-clear" type="button" onClick={()=>change({from:'',to:''})} disabled={!range.from&&!range.to}>Clear dates</button>
