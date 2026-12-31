@@ -13,7 +13,12 @@ export function createSessions({access,makeBrowser,now=()=>Date.now(),maxSession
     async start(user,token,input){
       if(input?.consent!==true||!Number.isInteger(input.year)||input.year<2019||input.year>2100)throw new PublicError(400,'Confirm the private-browser consent and tax year.');
       const mapping=validateMapping(input.mapping),active=[...sessions.values()].filter(s=>!TERMINAL.has(s.status));
-      if(active.some(s=>s.userId===user.id))throw new PublicError(409,'A Revenue sync is already active.');
+      const owned=active.find(s=>s.userId===user.id);
+      // A refresh or lost start response must not strand the owner's browser.
+      if(owned){
+        if(owned.year!==input.year||JSON.stringify(owned.mapping)!==JSON.stringify(mapping))throw new PublicError(409,'Your earlier sync is still active with different job settings. Wait for it to expire before changing jobs.');
+        owned.token=token;owned.touchedAt=now();return snapshot(owned);
+      }
       if(active.length>=maxSessions)throw new PublicError(429,'The sync server is busy. Please retry shortly.');
       const recent=(starts.get(user.id)||[]).filter(t=>t>now()-15*60*1000);if(recent.length>=3)throw new PublicError(429,'Too many sync attempts. Retry in 15 minutes.');
       const workspace=await access.load(token);if(!workspace.payload.rates.some(r=>r.id===mapping.rateId&&r.currency==='EUR'))throw new PublicError(400,'Choose a saved EUR rate.');

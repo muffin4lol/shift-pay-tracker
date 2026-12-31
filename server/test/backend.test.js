@@ -100,3 +100,12 @@ test('production configuration rejects service keys and insecure app origins',()
   assert.equal(result.kind,'portal');assert.equal(attempts,3);
   await assert.rejects(inspectRevenuePage({evaluate:async()=>{throw Error('private page details');}},async()=>{}),error=>error.message.includes('became unavailable')&&!error.message.includes('private page details'));
  });
+
+test('retry after a lost response resumes the owner session instead of consuming capacity',async()=>{
+  const f=fixture(),input={year:2026,consent:true,mapping};
+  const first=await f.sessions.start(alice,token,input);await turn();
+  const resumed=await f.sessions.start(alice,token,input);
+  assert.equal(first.id,resumed.id);assert.equal(f.sessions.size(),1);
+  await assert.rejects(f.sessions.start(alice,token,{...input,mapping:{...mapping,lag:2}}),/different job settings/);
+  await assert.rejects(f.sessions.start(bob,token,input),/busy/);await f.sessions.close();
+});

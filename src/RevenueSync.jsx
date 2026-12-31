@@ -29,7 +29,7 @@ export default function RevenueSync({data,onSave,accountName,enabled,canSync,onC
     setError('');setRows([]);setStarting(true);setMessage('Opening a private Revenue browser…');
     try{const next=await revenueRequest('',{method:'POST',body:{year:Number(new Intl.DateTimeFormat('en',{timeZone:'Europe/Dublin',year:'numeric'}).format(new Date())),consent:true,mapping:{...mapping,lag:Number(mapping.lag)}}});
       if(!mounted.current){void revenueRequest('/'+next.id,{method:'DELETE',keepalive:true}).catch(()=>{});return;}setSession(next);setMessage(next.message);
-    }catch(e){setError(e.message);}finally{if(mounted.current)setStarting(false);}
+    }catch(e){setError(e.message);setMessage('Sync could not start.');}finally{if(mounted.current)setStarting(false);}
   };
   const cancel=async()=>{try{const next=await revenueRequest('/'+session.id,{method:'DELETE'});setSession(next);setMessage(next.message);setError('');}catch(e){setError(e.message);}};
   const choose=async id=>{try{await revenueRequest('/'+session.id+'/employment',{method:'POST',body:{id}});setError('');}catch(e){setError(e.message);}};
