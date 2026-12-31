@@ -48,6 +48,7 @@ export async function makeRevenueBrowser({year,preference,onState,onRows},{chrom
         while(!closed){
           if(blockedNavigation)throw new PublicError(422,'This login destination is not enabled. Only Revenue and the verified MyGovID login host are allowed.');
           const scan=await inspect();
+          if(scan.kind==='blocked')throw new PublicError(403,'Revenue or MyGovID blocked this browser through its security service (Access denied / Error 15). Sync stopped without saving payroll. Contact the service for supported access; retrying or deploying elsewhere is not a confirmed fix.');
           if(scan.kind==='unknown'){change('starting','Waiting for the Revenue page to load…');if(++unknown>10)throw new PublicError(422,'This Revenue page is not recognised. No data was saved.');await pause();continue;}unknown=0;
           if(scan.kind==='login'){change('waiting_login','Log in to Revenue and complete verification. Navigation and fetching continue automatically afterward.');await pause();continue;}
           if(scan.kind==='portal'){
@@ -92,8 +93,10 @@ export async function inspectRevenuePage(page,pause=()=>new Promise(resolve=>set
     try{
       // MyGovID remains manual throughout authentication; never parse payroll or
       // automate account actions on the identity provider.
+      const scan=await page.evaluate(readRevenueDOM);
+      if(scan.kind==='blocked')return scan;
       if(new URL(page.url?.()||'https://www.ros.ie').hostname==='account.mygovid.ie')return {kind:'login'};
-      return await page.evaluate(readRevenueDOM);
+      return scan;
     }
     catch(error){
       const navigating=/execution context was destroyed|cannot find context with specified id|most likely because of a navigation/i.test(String(error?.message));

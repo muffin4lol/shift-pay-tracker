@@ -109,3 +109,9 @@ test('retry after a lost response resumes the owner session instead of consuming
   await assert.rejects(f.sessions.start(alice,token,{...input,mapping:{...mapping,lag:2}}),/different job settings/);
   await assert.rejects(f.sessions.start(bob,token,input),/busy/);await f.sessions.close();
 });
+
+test('MyGovID security denial is not mistaken for an interactive login',async()=>{
+  const {inspectRevenuePage}=await import('../browser.js');
+  const scan=await inspectRevenuePage({url:()=> 'https://account.mygovid.ie/',evaluate:async()=>({kind:'blocked'})});
+  assert.equal(scan.kind,'blocked');
+});

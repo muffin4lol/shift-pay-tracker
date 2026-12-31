@@ -5,6 +5,7 @@ export function readRevenueDOM(){
   const visible=node=>node.getClientRects().length>0&&!node.disabled&&node.getAttribute('aria-disabled')!=='true';
   const controls=[...document.querySelectorAll('a,button')].filter(visible);
   const heading=normal([...document.querySelectorAll('h1,h2')].map(n=>n.textContent).join(' ')).toLowerCase();
+  if(/error\s*15|access denied/.test(heading))return {kind:'blocked'};
   const table=[...document.querySelectorAll('table')].find(t=>{const h=normal(t.querySelector('thead')?.textContent).toLowerCase();return h.includes('pay date')&&h.includes('gross pay')&&h.includes('employee prsi');});
   function metadata(label){
     const node=[...document.querySelectorAll('dt,th,strong,b,label,span,p')].find(n=>normal(n.textContent).toLowerCase()===label.toLowerCase());if(!node)return '';
