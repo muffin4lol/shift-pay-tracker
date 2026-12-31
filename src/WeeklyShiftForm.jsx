@@ -11,15 +11,16 @@ const money=(n,c)=>new Intl.NumberFormat('en-IE',{style:'currency',currency:c}).
 const labelDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IE',{day:'numeric',month:'short'});
 export default function WeeklyShiftForm({data,initialWeek,onSave,onClose}) {
   const [week,setWeek]=useState(weekOf(initialWeek));
-  const [name,setName]=useState(''),[rateId,setRateId]=useState(data.rates[0]?.id||'');
+  const [name,setName]=useState(''),[rateId,setRateId]=useState(data.rates[0]?.id||''),[sundayRateId,setSundayRateId]=useState('');
   const [defaults,setDefaults]=useState({start:'09:00',end:'17:00',breakMinutes:0});
   const [days,setDays]=useState(()=>dayNames.map((_,i)=>({...defaults,enabled:i<5})));
   const [saveError,setSaveError]=useState('');
   function updateDay(index,patch){setSaveError('');setDays(current=>current.map((day,i)=>i===index?{...day,...patch}:day));}
-  const draft={week,name,rateId,days};
+  const draft={week,name,rateId,sundayRateId:days[6]?.enabled?sundayRateId:'',days};
   let preview=[],validation='';
   try{preview=buildWeeklyShifts(draft,data.rates,data.rules,data.shifts,()=> 'preview');}catch(e){validation=e.message;}
   const summary=totals(preview),rate=data.rates.find(r=>r.id===rateId);
+  const sundayOptions=rate?[{value:'',label:'Same as roster rate'},...data.rates.filter(r=>r.currency===rate.currency).map(r=>({value:r.id,label:`${r.name} · ${money(Math.round(r.amount*100),r.currency)}/hr`}))]:[];
   async function submit(e){
     e.preventDefault();setSaveError('');
     try{
@@ -32,7 +33,8 @@ export default function WeeklyShiftForm({data,initialWeek,onSave,onClose}) {
     <div className="modal-heading"><div><h2 id="weekly-title">Add a week of shifts</h2><p className="eyebrow">YOUR WHOLE ROSTER, ONE SAVE</p></div><button className="icon" aria-label="Close weekly entry" onClick={onClose}><X size={20}/></button></div>
     <form onSubmit={submit}>
       <div className="form-row"><label>Week containing<FloatingDatePicker roleLabel="Week containing" ariaLabel="Week containing date" value={week} onChange={v=>{if(v){setWeek(weekOf(v));setSaveError('');}}}/><small>Monday {labelDate(week)} – Sunday {labelDate(addDays(week,6))}</small></label><label>Shift / job name<input required maxLength="100" value={name} onChange={e=>{setName(e.target.value);setSaveError('');}} placeholder="e.g. Café roster"/></label></div>
-      <label>Hourly rate for this roster<FloatingSelect ariaLabel="Hourly rate for this roster" value={rateId} onChange={v=>{setRateId(v);setSaveError('');}} placeholder="Choose a rate" options={data.rates.map(r=>({value:r.id,label:`${r.name} · ${money(Math.round(r.amount*100),r.currency)}/hr`}))}/></label>
+      <label>Hourly rate for this roster<FloatingSelect ariaLabel="Hourly rate for this roster" value={rateId} onChange={v=>{setRateId(v);const next=data.rates.find(r=>r.id===v);const curSun=data.rates.find(r=>r.id===sundayRateId);if(curSun&&next&&curSun.currency!==next.currency)setSundayRateId('');setSaveError('');}} placeholder="Choose a rate" options={data.rates.map(r=>({value:r.id,label:`${r.name} · ${money(Math.round(r.amount*100),r.currency)}/hr`}))}/></label>
+      {days[6]?.enabled&&rate&&<label>Sunday rate (optional)<FloatingSelect ariaLabel="Sunday hourly rate" value={sundayRateId} onChange={v=>{setSundayRateId(v);setSaveError('');}} options={sundayOptions}/><small>Applied only to Sunday as a fixed hourly rate (no extra multiplier).</small></label>}
       <fieldset className="roster-defaults"><legend>Use the same times on working days</legend><div className="roster-default-fields"><label>Start<FloatingTimePicker ariaLabel="Default start time" value={defaults.start} onChange={start=>setDefaults(d=>({...d,start}))}/></label><label>End<FloatingTimePicker ariaLabel="Default end time" value={defaults.end} onChange={end=>setDefaults(d=>({...d,end}))}/></label><label>Break (minutes)<input type="number" min="0" step="1" value={defaults.breakMinutes} onChange={e=>setDefaults({...defaults,breakMinutes:e.target.value})}/></label></div><button type="button" onClick={()=>{setDays(current=>current.map(day=>day.enabled?{...day,...defaults}:day));setSaveError('');}}>Apply to selected days</button></fieldset>
       <div className="roster-selection"><span>Select working days</span><button type="button" onClick={()=>{setDays(current=>current.map((d,i)=>({...d,enabled:i<5})));setSaveError('');}}>Mon–Fri</button><button type="button" onClick={()=>{setDays(current=>current.map(d=>({...d,enabled:true})));setSaveError('');}}>All days</button><button type="button" onClick={()=>{setDays(current=>current.map(d=>({...d,enabled:false})));setSaveError('');}}>Clear</button></div>
       <div className="roster-days">{days.map((day,index)=>{

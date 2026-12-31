@@ -34,3 +34,19 @@ test('days off do not require times; blank rosters and unavailable rates fail cl
   assert.throws(()=>buildWeeklyShifts(roster({rateId:'deleted'}),data.rates,data.rules),/hourly rate/);
   assert.throws(()=>buildWeeklyShifts(roster({name:' '}),data.rates,data.rules),/name/);
 });
+test('optional fixed Sunday rate overrides Sunday without hidden multiplier double-counting',()=>{
+  const rates=[{id:'wk',name:'Weekday Pay',amount:14.5,currency:'EUR'},{id:'sun',name:'Custom Sunday',amount:20,currency:'EUR'},{id:'sunNamed',name:'Sunday Pay',amount:21,currency:'EUR'},{id:'gbp',name:'UK Sunday',amount:18,currency:'GBP'}];
+  const d=days();d[6]={enabled:true,start:'09:00',end:'17:00',breakMinutes:0};
+  const result=buildWeeklyShifts(roster({rateId:'wk',sundayRateId:'sun',days:d}),rates,data.rules);
+  assert.equal(result.length,6);
+  assert.equal(result[1].pay.total,10875); // Tuesday 7.5h * 14.50
+  assert.equal(result[5].date,'2026-11-01');
+  assert.equal(result[5].pay.rate.id,'sun');
+  assert.equal(result[5].pay.base,16000); // Sunday 8h * 20.00 fixed
+  assert.equal(result[5].pay.extra,0);
+  assert.equal(result[5].pay.total,16000);
+  const directNamed=buildWeeklyShifts(roster({rateId:'sunNamed',days:[{enabled:false,start:'',end:'',breakMinutes:''},{enabled:false,start:'',end:'',breakMinutes:''},{enabled:false,start:'',end:'',breakMinutes:''},{enabled:false,start:'',end:'',breakMinutes:''},{enabled:false,start:'',end:'',breakMinutes:''},{enabled:false,start:'',end:'',breakMinutes:''},d[6]]}),rates,data.rules);
+  assert.equal(directNamed[0].pay.extra,0);
+  assert.equal(directNamed[0].pay.total,16800); // Sunday Pay name skips hidden 1.5x multiplier
+  assert.throws(()=>buildWeeklyShifts(roster({rateId:'wk',sundayRateId:'gbp',days:d}),rates,data.rules),/same currency/);
+});
