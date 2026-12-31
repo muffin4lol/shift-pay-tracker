@@ -125,7 +125,7 @@ From `server`, run `npm run test:browser` with an installed Chromium (or `REVENU
 
 Before enabling public use, complete a user-supervised live test: sign in to Shiftpay, confirm a known rate/period rule, log in to Revenue inside the inline view and complete verification. Compare every imported row with the original payroll records; repeat to verify no duplicates. Confirm the same records on another device. Test cancellation, expired login, revoked whitelist access and simultaneous edits. Confirm that frames/session state disappear after completion. Inspect proxy/APM settings for unintended credential recording without storing real credentials in test evidence.
 
-Limitations: English current-year navigation; Revenue credentials plus manual verification; external MyGovID and unknown host destinations are blocked. Stable references are required for multiple same-day submissions; unknown detail layouts stop rather than guess. Domain restrictions and page adapters need validation against the live login journey before it can be described as a working Revenue integration.
+Limitations: English current-year navigation; Revenue credentials plus manual verification; MyGovID login is allowed on the verified `account.mygovid.ie` host only and remains manual; its complete authenticated journey is unverified. Unknown host destinations are blocked. Stable references are required for multiple same-day submissions; unknown detail layouts stop rather than guess. Domain restrictions and page adapters need validation against the live login journey before it can be described as a working Revenue integration.
 
 References:
 

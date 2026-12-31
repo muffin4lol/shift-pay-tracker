@@ -46,7 +46,7 @@ export async function makeRevenueBrowser({year,preference,onState,onRows},{chrom
         catch{throw new PublicError(503,'The private browser could not reach Revenue. Check this Mac’s internet connection and retry.');}
         let lastNavigation='',unchanged=0,unknown=0;
         while(!closed){
-          if(blockedNavigation)throw new PublicError(422,'This login destination is not enabled. Use Revenue credentials rather than an external identity provider.');
+          if(blockedNavigation)throw new PublicError(422,'This login destination is not enabled. Only Revenue and the verified MyGovID login host are allowed.');
           const scan=await inspect();
           if(scan.kind==='unknown'){change('starting','Waiting for the Revenue page to load…');if(++unknown>10)throw new PublicError(422,'This Revenue page is not recognised. No data was saved.');await pause();continue;}unknown=0;
           if(scan.kind==='login'){change('waiting_login','Log in to Revenue and complete verification. Navigation and fetching continue automatically afterward.');await pause();continue;}
@@ -89,7 +89,12 @@ export async function makeRevenueBrowser({year,preference,onState,onRows},{chrom
 // condition. Never return raw Playwright errors: they can contain page details.
 export async function inspectRevenuePage(page,pause=()=>new Promise(resolve=>setTimeout(resolve,200))){
   for(let attempt=0;attempt<5;attempt++){
-    try{return await page.evaluate(readRevenueDOM);}
+    try{
+      // MyGovID remains manual throughout authentication; never parse payroll or
+      // automate account actions on the identity provider.
+      if(new URL(page.url?.()||'https://www.ros.ie').hostname==='account.mygovid.ie')return {kind:'login'};
+      return await page.evaluate(readRevenueDOM);
+    }
     catch(error){
       const navigating=/execution context was destroyed|cannot find context with specified id|most likely because of a navigation/i.test(String(error?.message));
       if(navigating&&attempt<4){await pause();continue;}

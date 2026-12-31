@@ -45,6 +45,9 @@ test('invalid input, mappings and backup duplicates are rejected without mutatio
 });
 test('browser host allowlist rejects lookalikes, private URLs and credential URLs',()=>{
   assert.ok(allowedRevenueURL('https://www.ros.ie/paye-online-web/pos_overview'));
+  assert.ok(allowedRevenueURL('https://account.mygovid.ie/'));
+  assert.equal(allowedRevenueURL('https://account.mygovid.ie.evil.test/'),false);
+  assert.equal(allowedRevenueURL('https://user:pass@account.mygovid.ie/'),false);
   for(const url of ['https://www.ros.ie.evil.test/','http://www.ros.ie/','http://127.0.0.1/','https://user:pass@www.ros.ie/','https://www.ros.ie:8443/'])assert.equal(allowedRevenueURL(url),false);
 });
 test('multiple submissions for one covered period are aggregated and overlapping periods rejected',()=>{

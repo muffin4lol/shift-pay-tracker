@@ -26,7 +26,7 @@ export function applyPayroll(payload,rows,mapping){
   return {...payload,payrollRecords:mergePayrollRecords(payload.payrollRecords||[],records,payload.rates),revenueSync:{...mapping,employerName:clean[0].employerName,employmentId:clean[0].employmentId}};
 }
 export const TERMINAL=new Set(['completed','failed','expired','cancelled']);
-export function allowedRevenueURL(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&['www.ros.ie','www.revenue.ie'].includes(u.hostname)&&(!u.port||u.port==='443');}catch{return false;}}
+export function allowedRevenueURL(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&['www.ros.ie','www.revenue.ie','account.mygovid.ie'].includes(u.hostname)&&(!u.port||u.port==='443');}catch{return false;}}
 export function validateInput(input){
   if(!input||typeof input!=='object')throw new PublicError(400,'Invalid browser input.');
   if(input.type==='click'&&Number.isFinite(input.x)&&Number.isFinite(input.y)&&input.x>=0&&input.x<1100&&input.y>=0&&input.y<800)return {type:'click',x:Math.round(input.x),y:Math.round(input.y)};
