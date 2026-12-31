@@ -93,3 +93,10 @@ test('production configuration rejects service keys and insecure app origins',()
   const env={SUPABASE_URL:'https://example.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_'+'x'.repeat(30),NODE_ENV:'production',ALLOWED_ORIGINS:'https://muffin4lol.github.io'};
   assert.equal(readConfig(env).maxSessions,1);assert.throws(()=>readConfig({...env,ALLOWED_ORIGINS:'http://localhost:5174'}));assert.throws(()=>readConfig({...env,SUPABASE_PUBLISHABLE_KEY:'sb_secret_xxx'}));
 });
+
+ test('Revenue login polling survives document replacement without leaking browser errors',async()=>{
+  const {inspectRevenuePage}=await import('../browser.js');let attempts=0;
+  const result=await inspectRevenuePage({evaluate:async()=>{if(++attempts<3)throw Error('Execution context was destroyed, most likely because of a navigation');return {kind:'portal'};}},async()=>{});
+  assert.equal(result.kind,'portal');assert.equal(attempts,3);
+  await assert.rejects(inspectRevenuePage({evaluate:async()=>{throw Error('private page details');}},async()=>{}),error=>error.message.includes('became unavailable')&&!error.message.includes('private page details'));
+ });

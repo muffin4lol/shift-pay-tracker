@@ -6,7 +6,9 @@ import {PublicError,allowedRevenueURL} from './model.js';
 
 export async function makeRevenueBrowser({year,preference,onState,onRows},{chromium:provided,executablePath,routeOverride}={}){
   const chromium=provided||(await import('playwright')).chromium;
-  const browser=await chromium.launch({headless:true,chromiumSandbox:true,...(executablePath?{executablePath}:{})});
+  let browser;
+  try{browser=await chromium.launch({headless:true,chromiumSandbox:true,...(executablePath?{executablePath}:{})});}
+  catch{throw new PublicError(503,'The private Revenue browser could not start. Ask the app owner to check the Chromium installation and sandbox support.');}
   try{
   const context=await browser.newContext({viewport:{width:1100,height:800},acceptDownloads:false,serviceWorkers:'block',locale:'en-IE'});
   let page=await context.newPage(),closed=false,chosen=null,jobs=[],rows=[],lastPage='',pages=0,mode='waiting_login',blockedNavigation=false;
@@ -21,7 +23,7 @@ export async function makeRevenueBrowser({year,preference,onState,onRows},{chrom
   });
   await context.routeWebSocket('**/*',route=>route.close());
   context.on('page',async popup=>{if(popup!==page)await popup.close().catch(()=>{});});
-  const inspect=()=>page.evaluate(readRevenueDOM);
+  const inspect=()=>inspectRevenuePage(page,pause);
   async function click(control){
     if(!await page.evaluate(clickRevenueControl,control))throw new PublicError(422,'Revenue navigation changed. No incomplete batch was saved.');
     await pause();
@@ -40,7 +42,8 @@ export async function makeRevenueBrowser({year,preference,onState,onRows},{chrom
     async start(){
       try{
         change('waiting_login','Log in to Revenue in the private browser below. Complete verification yourself.');
-        await page.goto('https://www.ros.ie/myaccount-web/sign_in.html?lang=en',{waitUntil:'domcontentloaded',timeout:30000});
+        try{await page.goto('https://www.ros.ie/myaccount-web/sign_in.html?lang=en',{waitUntil:'domcontentloaded',timeout:30000});}
+        catch{throw new PublicError(503,'The private browser could not reach Revenue. Check this Mac’s internet connection and retry.');}
         let lastNavigation='',unchanged=0,unknown=0;
         while(!closed){
           if(blockedNavigation)throw new PublicError(422,'This login destination is not enabled. Use Revenue credentials rather than an external identity provider.');
@@ -80,4 +83,17 @@ export async function makeRevenueBrowser({year,preference,onState,onRows},{chrom
     async close(){if(closed)return;closed=true;rows=[];jobs=[];await context.close().catch(()=>{});await browser.close().catch(()=>{});}
   };
   }catch(error){await browser.close().catch(()=>{});throw error;}
+}
+
+// Login redirects replace the document while polling; retry only that transient
+// condition. Never return raw Playwright errors: they can contain page details.
+export async function inspectRevenuePage(page,pause=()=>new Promise(resolve=>setTimeout(resolve,200))){
+  for(let attempt=0;attempt<5;attempt++){
+    try{return await page.evaluate(readRevenueDOM);}
+    catch(error){
+      const navigating=/execution context was destroyed|cannot find context with specified id|most likely because of a navigation/i.test(String(error?.message));
+      if(navigating&&attempt<4){await pause();continue;}
+      throw new PublicError(503,navigating?'Revenue kept redirecting during login. Please start a new sync.':'The private Revenue page became unavailable. Please start a new sync.');
+    }
+  }
 }
