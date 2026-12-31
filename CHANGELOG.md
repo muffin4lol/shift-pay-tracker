@@ -1,3 +1,10 @@
+## Automatic payslip week detection
+
+- Fill the covered week from explicit Sunday week-ending dates or complete Monday–Sunday period ranges, including fragmented PDF labels and English month names.
+- Show the detected period in the review form and keep the week editable. Reimport retains a previously saved week.
+- Never infer a work week from payment date alone; longer or ambiguous periods require manual selection.
+- Added four period-detection regression tests; all 91 tests pass. Verified automatic detection against a supplied PDF in an isolated production preview without saving a payout.
+
 ## Payslip column-layout compatibility
 
 - Recognise labelled net pay when a separate deduction column shares the same PDF row. Unlabelled current/YTD ambiguity still requires manual entry.

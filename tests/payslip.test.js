@@ -41,3 +41,17 @@ test('side-by-side payslip net pay and a credit-transfer date ignore adjacent la
  assert.equal(parsePayslip('Net pay € 432.10 € 5,000.00').amount,null);
  assert.equal(parsePayslip('Net pay € 432.10 YTD € 5,000.00').amount,null);
 });
+
+test('week-ending label with fragmented PDF text and month name fills Monday automatically',()=>{
+ const result=parsePayslip('Example Person Week Endi ng 15 No v 2026\nNet Pay: EUR 432.10');
+ assert.equal(result.week,'2026-11-09');assert.equal(result.periodEnd,'2026-11-15');assert.equal(result.weekSource,'week-ending date');assert.ok(!result.warnings.some(w=>w.includes('week')));
+});
+test('week-ending numeric dates and named dates span calendar years without timezone shifts',()=>{
+ for(const label of ['Week ending: 03/01/2027','Week End: 3 January 2027','Week Ending\n2027-01-03'])assert.equal(parsePayslip(label).week,'2026-12-28');
+});
+test('explicit seven-day Monday to Sunday periods fill automatically',()=>{
+ for(const label of ['Pay Period: 2026-12-28 to 2027-01-03','Period from 28/12/2026 - 03/01/2027','Period Start: 28/12/2026\nPeriod End: 03/01/2027'])assert.equal(parsePayslip(label).week,'2026-12-28');
+});
+test('payment dates, generic period ends, long periods and conflicting periods do not guess a week',()=>{
+ for(const label of ['Pay Date: 19/11/2026','Period Ending: 15/11/2026','Monthly\nWeek Ending: 15/11/2026','Bi-weekly\nWeek Ending: 15/11/2026','Pay frequency 2 weekly\nWeek Ending: 15/11/2026','Week Ending: 14/11/2026','Week Ending: 31/02/2026','Week Ending: 15/11/2026\nWeek Ending: 22/11/2026','Period: 01/11/2026 to 30/11/2026','Period: 10/11/2026 to 16/11/2026']){const result=parsePayslip(label);assert.equal(result.week,'',label);assert.ok(result.warnings.some(w=>/week|period/i.test(w)),label);}
+});
