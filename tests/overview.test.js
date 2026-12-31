@@ -36,3 +36,8 @@ test('month boundaries and overnight start dates are identical in Dublin, Los An
  const code=`import {overviewReport} from './src/overview.js';console.log(JSON.stringify(overviewReport(${JSON.stringify(data)},{period:'2026-12',asOf:'2026-12-31'})));`;
  const results=['Europe/Dublin','America/Los_Angeles','Pacific/Auckland'].map(TZ=>execFileSync(process.execPath,['--input-type=module','-e',code],{cwd:new URL('..',import.meta.url),env:{...process.env,TZ},encoding:'utf8'}));assert.equal(results[0],results[1]);assert.equal(results[1],results[2]);
 });
+
+test('direct month selection supports October 2026 and arbitrary earlier years without inventing earnings',()=>{
+ const october=overviewReport([shift('2026-10-31',12000),...data],{period:'2026-10',asOf:'2026-12-31'});assert.equal(october.total,12000);assert.equal(october.count,1);assert.equal(october.projection.total,12000);
+ const earlier=overviewReport(data,{period:'1995-03',asOf:'2026-12-31'});assert.equal(earlier.total,0);assert.equal(earlier.count,0);assert.equal(earlier.label,'March 1995');assert.equal(earlier.projection.kind,'empty');assert.ok(earlier.months.includes('1995-03'));assert.ok(earlier.months.length<100);
+});

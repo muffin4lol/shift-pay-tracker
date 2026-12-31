@@ -22,9 +22,9 @@ export function overviewReport(shifts,{currency='EUR',period='',asOf=today()}={}
   // workspace and today's year. Retain the selected month across currency edits.
   let firstYear=Number(asOf.slice(0,4)),lastYear=firstYear;
   for(const month of all.months){firstYear=Math.min(firstYear,month.year);lastYear=Math.max(lastYear,month.year);}
-  if(period){firstYear=Math.min(firstYear,Number(period.slice(0,4)));lastYear=Math.max(lastYear,Number(period.slice(0,4)));}
   const first=firstYear*12,last=lastYear*12+11,months=[];
   for(let n=last;n>=first;n--)months.push(key(n));
+  if(period&&!months.includes(period)){const year=Number(period.slice(0,4));for(let n=year*12+11;n>=year*12;n--)months.push(key(n));months.sort().reverse();}
   let daysLeft=null;
   if(period){
     const end=bounds.endExclusive?new Date(+date(bounds.endExclusive)-86400000):date('9999-12-31');

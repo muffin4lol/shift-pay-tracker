@@ -5,7 +5,8 @@
 - Projection uses every recorded shift in the selected month, including future scheduled shifts, as approved. No extrapolation or historic snapshot changes.
 - Preserved sorting, whole-workspace CSV export, charts/weekly cards, account storage and day controls on other screens. Retained the optional monthly breakdown below the list.
 - Added a self-hosted Inter font, selected/focus states, responsive shift cards and a dark weekly card.
-- Added nine regression tests; all 100 tests and the production build pass. Browser checks cover period transitions, keyboard controls, currency isolation and desktop/mobile themes.
+- Added a direct month/year picker for October 2026 and any earlier or future month, with zero results when no shifts are recorded.
+- Added ten Overview regression tests; all 103 tests and the production build pass. Browser checks cover period transitions, keyboard controls, currency isolation and desktop/mobile themes.
 
 ## Automatic payslip week detection
 

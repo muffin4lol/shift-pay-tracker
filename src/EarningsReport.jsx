@@ -1,18 +1,20 @@
-import React,{useState} from 'react';
+import React,{useState,useRef} from 'react';
 import {ChevronLeft,ChevronRight} from 'lucide-react';
-import {shortPeriodLabel} from './overview.js';
+import {shortPeriodLabel,monthBounds} from './overview.js';
 const money=(amount,currency)=>new Intl.NumberFormat('en-IE',{style:'currency',currency}).format(amount/100);
 const monthName=month=>new Intl.DateTimeFormat('en-IE',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2000,month-1,1)));
 const pageSize=24;
 export default function EarningsReport({report,currency,onPeriodChange,unconfirmed=false}){
   const {period,label,total,count,months,projection}=report;
   const change=onPeriodChange;
+  const jump=useRef(null),[jumpError,setJumpError]=useState('');
+  function jumpToMonth(event){event.preventDefault();const next=String(new FormData(event.currentTarget).get('month')||'');try{monthBounds(next);change(next);setJumpError('');jump.current.open=false;jump.current.querySelector('summary')?.focus();}catch(e){setJumpError(e.message);}}
   return <>
     <section className="panel earnings-report overview-earnings" aria-labelledby="earnings-heading">
       <div className="earnings-top"><div><h2 id="earnings-heading">{period?`${label} earnings`:'All-time earnings'}</h2><strong className="earnings-total" aria-live="polite">{money(total,currency)}</strong><p className="earnings-result" role="status">{count} {count===1?'shift':'shifts'}</p></div>
         <div className="month-filter"><h3 id="month-filter-label">Filter by month</h3><div className="month-options" role="group" aria-labelledby="month-filter-label" aria-description="Scroll horizontally for more months. Each button includes its year.">
           {['',...months].map(value=><button type="button" className="month-option" key={value||'all'} aria-pressed={period===value} aria-label={value?new Intl.DateTimeFormat('en-IE',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value+'-01T00:00:00Z')):'All time'} onClick={()=>change(value)}>{shortPeriodLabel(value)}{period===value&&<span className="sr-only"> selected</span>}</button>)}
-        </div></div>
+        </div><details className="month-jump" ref={jump}><summary>Choose any month</summary><form onSubmit={jumpToMonth}><label>Month and year<input key={period} name="month" type="month" min="0001-01" max="9999-12" pattern="[0-9]{4}-(0[1-9]|1[0-2])" placeholder="YYYY-MM" defaultValue={period} required aria-describedby="month-jump-help"/></label><button type="submit">Go</button></form><p id="month-jump-help">Choose any earlier or future month. Months without recorded shifts show zero.</p>{jumpError&&<p role="alert">{jumpError}</p>}</details></div>
       </div>
       {unconfirmed&&<p className="earnings-help" role="status">Showing this device’s data. Cloud data could not be confirmed; retry sync before treating a month as empty.</p>}
     </section>
