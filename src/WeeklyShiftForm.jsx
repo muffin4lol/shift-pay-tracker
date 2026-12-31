@@ -3,6 +3,8 @@ import './roster.css';
 import {X,CalendarDays,Check} from 'lucide-react';
 import {weekOf,addDays,totals} from './pay';
 import {buildWeeklyShifts} from './roster';
+import FloatingSelect from './components/FloatingSelect';
+import FloatingDatePicker from './components/FloatingDatePicker';
 const dayNames=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const money=(n,c)=>new Intl.NumberFormat('en-IE',{style:'currency',currency:c}).format(n/100);
 const labelDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IE',{day:'numeric',month:'short'});
@@ -28,8 +30,8 @@ export default function WeeklyShiftForm({data,initialWeek,onSave,onClose}) {
   return <div className="overlay"><dialog className="weekly-dialog" ref={el=>{if(el&&!el.open)el.showModal()}} aria-labelledby="weekly-title" onCancel={e=>{e.preventDefault();onClose();}}>
     <div className="modal-heading"><div><h2 id="weekly-title">Add a week of shifts</h2><p className="eyebrow">YOUR WHOLE ROSTER, ONE SAVE</p></div><button className="icon" aria-label="Close weekly entry" onClick={onClose}><X size={20}/></button></div>
     <form onSubmit={submit}>
-      <div className="form-row"><label>Week containing<input autoFocus type="date" required value={week} onChange={e=>{if(e.target.value){setWeek(weekOf(e.target.value));setSaveError('');}}}/><small>Monday {labelDate(week)} – Sunday {labelDate(addDays(week,6))}</small></label><label>Shift / job name<input required maxLength="100" value={name} onChange={e=>{setName(e.target.value);setSaveError('');}} placeholder="e.g. Café roster"/></label></div>
-      <label>Hourly rate for this roster<select required value={rateId} onChange={e=>{setRateId(e.target.value);setSaveError('');}}><option value="" disabled>Choose a rate</option>{data.rates.map(r=><option key={r.id} value={r.id}>{r.name} · {money(Math.round(r.amount*100),r.currency)}/hr</option>)}</select></label>
+      <div className="form-row"><label>Week containing<FloatingDatePicker roleLabel="Week containing" ariaLabel="Week containing date" value={week} onChange={v=>{if(v){setWeek(weekOf(v));setSaveError('');}}}/><small>Monday {labelDate(week)} – Sunday {labelDate(addDays(week,6))}</small></label><label>Shift / job name<input required maxLength="100" value={name} onChange={e=>{setName(e.target.value);setSaveError('');}} placeholder="e.g. Café roster"/></label></div>
+      <label>Hourly rate for this roster<FloatingSelect ariaLabel="Hourly rate for this roster" value={rateId} onChange={v=>{setRateId(v);setSaveError('');}} placeholder="Choose a rate" options={data.rates.map(r=>({value:r.id,label:`${r.name} · ${money(Math.round(r.amount*100),r.currency)}/hr`}))}/></label>
       <fieldset className="roster-defaults"><legend>Use the same times on working days</legend><div className="roster-default-fields"><label>Start<input type="time" value={defaults.start} onChange={e=>setDefaults({...defaults,start:e.target.value})}/></label><label>End<input type="time" value={defaults.end} onChange={e=>setDefaults({...defaults,end:e.target.value})}/></label><label>Break (minutes)<input type="number" min="0" step="1" value={defaults.breakMinutes} onChange={e=>setDefaults({...defaults,breakMinutes:e.target.value})}/></label></div><button type="button" onClick={()=>{setDays(current=>current.map(day=>day.enabled?{...day,...defaults}:day));setSaveError('');}}>Apply to selected days</button></fieldset>
       <div className="roster-selection"><span>Select working days</span><button type="button" onClick={()=>{setDays(current=>current.map((d,i)=>({...d,enabled:i<5})));setSaveError('');}}>Mon–Fri</button><button type="button" onClick={()=>{setDays(current=>current.map(d=>({...d,enabled:true})));setSaveError('');}}>All days</button><button type="button" onClick={()=>{setDays(current=>current.map(d=>({...d,enabled:false})));setSaveError('');}}>Clear</button></div>
       <div className="roster-days">{days.map((day,index)=>{

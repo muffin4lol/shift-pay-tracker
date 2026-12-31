@@ -28,15 +28,21 @@ function buildGrid(year,month){
   });
 }
 
-export default function FloatingDatePicker({value='',onChange,roleLabel='Date',ariaLabel,ariaInvalid=false,ariaDescribedBy,name,id,disabled=false,placeholder='dd/mm/yyyy'}){
+export default function FloatingDatePicker({value:controlled,defaultValue='',onChange,roleLabel='Date',ariaLabel,ariaInvalid=false,ariaDescribedBy,name,id,disabled=false,placeholder='dd/mm/yyyy'}){
+  const isControlled=controlled!==undefined;
+  const [inner,setInner]=useState(defaultValue);
+  const value=isControlled?controlled:inner;
   const [open,setOpen]=useState(false);
   const [view,setView]=useState(()=>parseMonth(value));
   const [focusIso,setFocusIso]=useState(()=>value||today());
   const [pos,setPos]=useState({top:0,left:0,width:347});
   const [isDark,setIsDark]=useState(false);
+  const [portalHost,setPortalHost]=useState(null);
   const triggerRef=useRef(null);
   const popRef=useRef(null);
   const dialogId=useId();
+
+  useEffect(()=>{if(!isControlled)setInner(defaultValue);},[defaultValue,isControlled]);
 
   const days=useMemo(()=>buildGrid(view.year,view.month),[view.year,view.month]);
 
@@ -53,10 +59,12 @@ export default function FloatingDatePicker({value='',onChange,roleLabel='Date',a
     else if(top+popH>window.innerHeight-12)top=Math.max(12,window.innerHeight-popH-12);
     setPos({top,left,width:popW});
     setIsDark(!!triggerRef.current?.closest('.app.dark, .account-screen.dark'));
+    setPortalHost(triggerRef.current?.closest('dialog')||document.body);
   }
 
   function openPicker(){
     if(disabled)return;
+    window.dispatchEvent(new CustomEvent('shiftpay:popover-open',{detail:dialogId}));
     const initial=value||today();
     setView(parseMonth(initial));
     setFocusIso(initial);
@@ -68,6 +76,7 @@ export default function FloatingDatePicker({value='',onChange,roleLabel='Date',a
     if(restoreFocus)requestAnimationFrame(()=>triggerRef.current?.focus());
   }
   function pick(iso){
+    if(!isControlled)setInner(iso);
     onChange?.(iso);
     closePicker(true);
   }
@@ -87,14 +96,17 @@ export default function FloatingDatePicker({value='',onChange,roleLabel='Date',a
     const onKey=e=>{
       if(e.key==='Escape'){e.stopPropagation();closePicker(true);}
     };
+    const onOther=e=>{if(e.detail!==dialogId)closePicker(false);};
     const onReposition=()=>measure();
     document.addEventListener('mousedown',onDown);
     document.addEventListener('keydown',onKey,true);
+    window.addEventListener('shiftpay:popover-open',onOther);
     window.addEventListener('resize',onReposition);
     window.addEventListener('scroll',onReposition,true);
     return()=>{
       document.removeEventListener('mousedown',onDown);
       document.removeEventListener('keydown',onKey,true);
+      window.removeEventListener('shiftpay:popover-open',onOther);
       window.removeEventListener('resize',onReposition);
       window.removeEventListener('scroll',onReposition,true);
     };
@@ -118,7 +130,7 @@ export default function FloatingDatePicker({value='',onChange,roleLabel='Date',a
   const todayIso=today();
   const footerText=value?`${roleLabel}: ${prettyLong(value)}`:'Choose a date';
 
-  const popover=open&&createPortal(
+  const popover=open&&portalHost&&createPortal(
     <div
       id={dialogId}
       ref={popRef}
@@ -153,7 +165,7 @@ export default function FloatingDatePicker({value='',onChange,roleLabel='Date',a
         <button type="button" className="fp-cancel" onClick={()=>closePicker(true)}>Cancel</button>
       </div>
     </div>,
-    document.body
+    portalHost
   );
 
   return <div className={'fp-field'+(open?' is-open':'')}>

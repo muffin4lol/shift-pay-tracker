@@ -1,5 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {parsePayslip,moneyFromText,applyPayslip} from './payslip.js';
+import FloatingSelect from './components/FloatingSelect.jsx';
+import FloatingDatePicker from './components/FloatingDatePicker.jsx';
 const currencyList=['EUR','GBP','USD','CAD','AUD'];
 export default function PayslipImport({payouts,currency,onSave}){
   const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
@@ -32,9 +34,9 @@ export default function PayslipImport({payouts,currency,onSave}){
       <h3>Review payout details</h3>
       {draft.warnings.length>0&&<ul>{draft.warnings.map(w=><li key={w}>{w}</li>)}</ul>}
       {draft.detectedWeek?<p role="status" style={{fontSize:12,color:'var(--muted)',margin:'0 0 14px'}}>Detected week starting {draft.detectedWeek} from the payslip’s {draft.weekSource}{draft.periodEnd?` (${draft.periodEnd})`:''}. {draft.week!==draft.detectedWeek?'Keeping your saved or edited week; review the difference.':'The covered week is filled in below; you can change it.'}</p>:draft.periodEnd&&<p style={{fontSize:12,color:'var(--muted)',margin:'0 0 14px'}}>Document period end: {draft.periodEnd}. Confirm which week this payout covers.</p>}
-      <label>Add or update<select value={draft.targetId} onChange={e=>change('targetId',e.target.value)}><option value="">Add a new payout</option>{payouts.map(p=><option key={p.id} value={p.id}>Update {p.date} · {p.currency} {(p.amount/100).toFixed(2)} · week {p.week}</option>)}</select></label>
-      <div className="form-row"><label>Net amount received<input required inputMode="decimal" value={draft.amount} onChange={e=>change('amount',e.target.value)} placeholder="273.45"/></label><label>Currency<select value={draft.currency} onChange={e=>change('currency',e.target.value)}>{currencyList.map(c=><option key={c}>{c}</option>)}</select></label></div>
-      <div className="form-row"><label>Payment date<input required type="date" value={draft.date} onChange={e=>change('date',e.target.value)}/></label><label>Week covered (any date)<input required type="date" value={draft.week} onChange={e=>change('week',e.target.value)}/></label></div>
+      <label>Add or update<FloatingSelect ariaLabel="Add or update payout" value={draft.targetId} onChange={v=>change('targetId',v)} options={[{value:'',label:'Add a new payout'},...payouts.map(p=>({value:p.id,label:`Update ${p.date} · ${p.currency} ${(p.amount/100).toFixed(2)} · week ${p.week}`}))]}/></label>
+      <div className="form-row"><label>Net amount received<input required inputMode="decimal" value={draft.amount} onChange={e=>change('amount',e.target.value)} placeholder="273.45"/></label><label>Currency<FloatingSelect ariaLabel="Payslip currency" value={draft.currency} onChange={v=>change('currency',v)} options={currencyList}/></label></div>
+      <div className="form-row"><label>Payment date<FloatingDatePicker roleLabel="Payment date" ariaLabel="Payment date" value={draft.date} onChange={v=>change('date',v)}/></label><label>Week covered (any date)<FloatingDatePicker roleLabel="Week covered" ariaLabel="Week covered" value={draft.week} onChange={v=>change('week',v)}/></label></div>
       <label>Notes<textarea maxLength="2000" value={draft.notes} onChange={e=>change('notes',e.target.value)}/></label>
       {payouts.some(p=>p.id!==draft.targetId&&p.date===draft.date&&p.currency===draft.currency&&(p.amount/100).toFixed(2)===draft.amount)&&<p className="notice">A payout with the same date and amount exists. Select it above to update rather than add another payment.</p>}
       <p className="form-help">Use the current-period net pay, not gross pay or year-to-date totals. A payslip is not proof of a bank deposit. Selecting an existing payout replaces its details when you save.</p>
