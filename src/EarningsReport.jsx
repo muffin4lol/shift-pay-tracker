@@ -15,9 +15,9 @@ export default function EarningsReport({shifts,currency}){
   return <section className="panel earnings-report" aria-labelledby="earnings-heading">
     <div className="earnings-grid">
       <div className="earnings-left">
-        <p className="eyebrow">EARNINGS SUMMARY</p>
-        <h2 id="earnings-heading">Total Money Earned</h2>
+        <h2 id="earnings-heading">Total earnings</h2>
         <strong className="earnings-total" aria-live="polite">{report?money(report.total,currency):'—'}</strong>
+        {!error&&<p className="earnings-result" role="status">{report.count?`${report.count} ${report.count===1?'shift':'shifts'}`:'No earnings found for this period'}</p>}
       </div>
       <div className="earnings-controls">
         <form className="earnings-range" onSubmit={e=>e.preventDefault()} aria-label="Earnings date range">
@@ -28,10 +28,9 @@ export default function EarningsReport({shifts,currency}){
         <button className="earnings-clear" type="button" onClick={()=>change({from:'',to:''})} disabled={!range.from&&!range.to}>Clear dates</button>
       </div>
     </div>
-    <p className="earnings-help">Dates include both endpoints and use each shift’s recorded start date. Presets ending this month or year run through today. Last 3 Months includes this month and the previous two.</p>
     {error?<p id="earnings-error" className="error" role="alert">{error}</p>:<>
-      <p className="earnings-result" role="status">{report.count?`${report.count} ${report.count===1?'shift':'shifts'}   ·   ${range.from||range.to?'Selected period':'All time'}`:'No earnings found for this period'}</p>
-      <button className="earnings-toggle" type="button" aria-expanded={expanded} aria-controls="earnings-months" onClick={()=>setExpanded(!expanded)}>{expanded?'Hide':'Show'} monthly breakdown {expanded?<ChevronUp size={15}/>:<ChevronDown size={15}/>}</button>
+      <div className="earnings-divider" aria-hidden="true"/>
+      <button className="earnings-toggle" type="button" aria-expanded={expanded} aria-controls="earnings-months" onClick={()=>setExpanded(!expanded)}>Monthly breakdown {expanded?<ChevronUp size={15}/>:<ChevronDown size={15}/>}</button>
       <div id="earnings-months" hidden={!expanded}>{years.map(year=><div className="earnings-year" key={year}><h3>{year}</h3><div className="table-wrap" style={{padding:0}}><table><thead><tr><th scope="col">MONTH</th><th scope="col">SHIFTS</th><th scope="col">EARNINGS ({currency})</th></tr></thead><tbody>{visible.filter(m=>m.year===year).map(m=><tr key={m.key}><th scope="row">{monthName(m.month)}</th><td>{m.count}</td><td>{money(m.total,currency)}</td></tr>)}</tbody></table></div></div>)}
       {!report.months.length&&<p className="earnings-help">Your monthly breakdown will appear when you add shifts or choose a date range.</p>}
       {report.months.length>pageSize&&<div className="pagination"><button disabled={activePage===0} onClick={()=>setPage(activePage-1)} aria-label="Previous earnings months"><ChevronLeft size={16}/></button><span>Months {activePage*pageSize+1}–{Math.min((activePage+1)*pageSize,report.months.length)} of {report.months.length}</span><button disabled={(activePage+1)*pageSize>=report.months.length} onClick={()=>setPage(activePage+1)} aria-label="Next earnings months"><ChevronRight size={16}/></button></div>}</div>

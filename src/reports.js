@@ -47,3 +47,23 @@ export function earningsPreset(name,asOf=today()){
   if(name==='This Year')return {from:year+'-01-01',to:asOf};
   throw Error('Unknown earnings preset.');
 }
+
+export function monthlyProjection(shifts,currency='EUR',asOf=today()){
+  date(asOf);
+  const year=Number(asOf.slice(0,4)),monthNum=Number(asOf.slice(5,7)),dayOfMonth=Number(asOf.slice(8,10));
+  const key=asOf.slice(0,7);
+  const daysInMonth=new Date(Date.UTC(year,monthNum,0)).getUTCDate();
+  const daysLeft=Math.max(0,daysInMonth-dayOfMonth);
+  const monthLabel=new Intl.DateTimeFormat('en-IE',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year,monthNum-1,1)));
+  let tracked=0,trackedToDate=0;
+  for(const shift of shifts){
+    if(shift.pay.rate.currency!==currency)continue;
+    if(shift.date.slice(0,7)!==key)continue;
+    const amount=shift.pay.total;
+    if(!Number.isSafeInteger(amount)||amount<0)throw Error('A shift contains an invalid earnings amount.');
+    tracked=checkedSum(tracked,amount);
+    if(shift.date<=asOf)trackedToDate=checkedSum(trackedToDate,amount);
+  }
+  const projected=daysLeft===0?tracked:Math.max(tracked,Math.round((trackedToDate/dayOfMonth)*daysInMonth));
+  return {monthLabel,tracked,projected,daysLeft,daysInMonth,dayOfMonth};
+}

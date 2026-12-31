@@ -68,7 +68,8 @@ h1{font-size:34px;letter-spacing:-.8px;line-height:1.25;font-weight:700;margin:0
 .earnings-clear{align-self:flex-start;border:0;background:transparent;padding:0;color:var(--green);font-size:11px;font-weight:600;height:auto}
 .earnings-clear:disabled{opacity:.45}
 .earnings-help{font-size:11px;line-height:1.5;color:var(--muted);margin:16px 0 10px}
-.earnings-result{font-size:12px;font-weight:500;color:var(--text);margin:0 0 12px}
+.earnings-result{font-size:12px;font-weight:500;color:var(--text);margin:8px 0 0}
+.earnings-divider{height:1px;background:var(--line);margin:24px 0 20px}
 .earnings-toggle{border:0;background:transparent;padding:0;color:var(--green);font-size:13px;font-weight:600;gap:8px}
 .earnings-year{margin-top:18px}
 .earnings-year h3{font-size:14px;font-weight:600;color:var(--text);margin:0 0 10px}
@@ -78,7 +79,7 @@ h1{font-size:34px;letter-spacing:-.8px;line-height:1.25;font-weight:700;margin:0
 .earnings-year td:last-child,.earnings-year thead th:last-child{text-align:right}
 
 /* KPI Stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-bottom:22px}
 .stat{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:17px 15px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
 .stat>div{font-size:13px;font-weight:500;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:9px}
 .stat svg{opacity:.7;flex-shrink:0}
@@ -89,6 +90,20 @@ h1{font-size:34px;letter-spacing:-.8px;line-height:1.25;font-weight:700;margin:0
 .stat.accent svg{color:#fff;opacity:.85}
 .stat.accent h2{color:#fff}
 .stat.accent p{color:var(--brand-fg)}
+
+/* Monthly Pay Projection */
+.projection-card{padding:18px 24px;margin-bottom:22px}
+.projection-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.projection-header h2{margin:0;font-size:16px;font-weight:600;line-height:22px;color:var(--text);letter-spacing:-.1px}
+.projection-header span{font-size:12px;font-weight:500;line-height:16px;color:var(--text)}
+.projection-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.projection-total{display:flex;flex-direction:column;gap:3px;min-width:0}
+.projection-total strong{font-size:32px;font-weight:700;line-height:38px;letter-spacing:-.6px;color:var(--green);overflow-wrap:anywhere}
+.projection-total span{font-size:12px;font-weight:500;line-height:16px;color:var(--text)}
+.projection-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
+.projection-metric{display:flex;flex-direction:column;gap:3px;min-width:0}
+.projection-metric span{font-size:11px;font-weight:500;line-height:16px;color:var(--text)}
+.projection-metric strong{font-size:13px;font-weight:600;line-height:17px;color:var(--text)}
 
 /* Panels & Overview grid */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -361,6 +376,7 @@ form>.primary{width:100%;height:39px}
 }
 @media(max-width:960px){
   .stats{grid-template-columns:1fr 1fr}
+  .stat-wide{grid-column:1/-1}
   .overview-grid{grid-template-columns:1fr}
   .week-card{display:none}
   .settings-grid{grid-template-columns:1fr}
@@ -388,9 +404,19 @@ form>.primary{width:100%;height:39px}
   .earnings-report{padding:18px 16px}
   .earnings-grid{grid-template-columns:1fr;gap:16px}
   .earnings-presets{grid-template-columns:1fr 1fr}
-  .stats{gap:10px;margin-bottom:17px}
+  .earnings-divider{margin:18px 0 16px}
+  .stats{gap:10px;margin-bottom:12px}
   .stat{padding:15px 14px;min-height:118px}
   .stat h2{font-size:24px}
+  .stat-wide{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:6px;min-height:76px;padding:14px 16px}
+  .stat-wide>div{grid-column:1;grid-row:1;font-size:12px}
+  .stat-wide>div svg{position:absolute;top:12px;right:14px;width:15px;height:15px}
+  .stat-wide h2{grid-column:2;grid-row:1/3;margin:0;padding-right:18px;font-size:24px;justify-self:end;align-self:center}
+  .stat-wide p{grid-column:1;grid-row:2;margin:0}
+  .projection-card{padding:16px;margin-bottom:20px}
+  .projection-body{grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+  .projection-breakdown{grid-template-columns:1fr;gap:10px;min-width:128px}
+  .projection-metric{gap:0}
   .chart{gap:4px;margin:8px 16px 0;padding:0 2px;height:130px}
   .chart-column small{font-size:8px;bottom:-20px}
   .chart-note{padding:36px 16px 18px}

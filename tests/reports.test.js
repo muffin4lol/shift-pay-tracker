@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {earningsReport,earningsPreset} from '../src/reports.js';
+import {earningsReport,earningsPreset,monthlyProjection} from '../src/reports.js';
 const shift=(date,total,currency='EUR')=>({date,start:'23:30',end:'01:00',pay:{total,rate:{currency}}});
 
 test('all-time earnings sum gross snapshots in cents and isolate currencies',()=>{
@@ -39,4 +39,18 @@ test('overnight and boundary shifts stay in their recorded calendar month in all
 });
 test('large workspaces aggregate without floating-point drift or mutating records',()=>{
  const shifts=Array.from({length:50000},(_,i)=>shift(i%2?'2026-01-31':'2026-03-01',i%2?101:202));const before=shifts[0];const r=earningsReport(shifts);assert.equal(r.total,7575000);assert.equal(r.count,50000);assert.deepEqual(r.months.map(m=>m.total),[2525000,0,5050000]);assert.equal(shifts[0],before);
+});
+test('monthly projection matches month-end tracked total and paces mid-month estimates safely',()=>{
+ const shifts=[shift('2026-12-05',15000),shift('2026-12-10',30000),shift('2026-12-20',33000),shift('2026-12-10',99999,'GBP'),shift('2026-11-30',50000)];
+ const end=monthlyProjection(shifts,'EUR','2026-12-31');
+ assert.equal(end.monthLabel,'December 2026');
+ assert.equal(end.tracked,78000);
+ assert.equal(end.projected,78000);
+ assert.equal(end.daysLeft,0);
+ const mid=monthlyProjection(shifts,'EUR','2026-12-15');
+ assert.equal(mid.tracked,78000);
+ assert.equal(mid.projected,93000); // 45000 earned through Dec 15 * 31/15
+ assert.equal(mid.daysLeft,16);
+ const futureOnly=monthlyProjection([shift('2026-12-28',20000)],'EUR','2026-12-15');
+ assert.equal(futureOnly.projected,20000); // never lower than already-tracked pay
 });
