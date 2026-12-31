@@ -48,22 +48,49 @@ export function earningsPreset(name,asOf=today()){
   throw Error('Unknown earnings preset.');
 }
 
-export function monthlyProjection(shifts,currency='EUR',asOf=today()){
-  date(asOf);
-  const year=Number(asOf.slice(0,4)),monthNum=Number(asOf.slice(5,7)),dayOfMonth=Number(asOf.slice(8,10));
-  const key=asOf.slice(0,7);
+const monthLabelLong=(year,monthNum)=>new Intl.DateTimeFormat('en-IE',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year,monthNum-1,1)));
+const monthLabelShort=(year,monthNum)=>new Intl.DateTimeFormat('en-IE',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year,monthNum-1,1)));
+const parseMonthKey=value=>{if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(value))throw Error('Invalid month');return {year:Number(value.slice(0,4)),monthNum:Number(value.slice(5,7))};};
+
+export function monthRange(value){
+  const {year,monthNum}=parseMonthKey(value);
   const daysInMonth=new Date(Date.UTC(year,monthNum,0)).getUTCDate();
-  const daysLeft=Math.max(0,daysInMonth-dayOfMonth);
-  const monthLabel=new Intl.DateTimeFormat('en-IE',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year,monthNum-1,1)));
-  let tracked=0,trackedToDate=0;
+  return {from:`${value}-01`,to:`${value}-${String(daysInMonth).padStart(2,'0')}`,label:monthLabelLong(year,monthNum),shortLabel:monthLabelShort(year,monthNum),daysInMonth};
+}
+
+export function availableMonthOptions(shifts,currency='EUR',asOf=today()){
+  date(asOf);
+  const curIdx=monthIndex(asOf);
+  const keys=new Set([monthKey(curIdx),monthKey(curIdx-1)]);
+  for(const shift of shifts){
+    if(shift.pay.rate.currency!==currency)continue;
+    date(shift.date);
+    keys.add(shift.date.slice(0,7));
+  }
+  return [...keys].sort((a,b)=>b.localeCompare(a)).map(key=>{
+    const {year,monthNum}=parseMonthKey(key);
+    return {value:key,label:monthLabelShort(year,monthNum),longLabel:monthLabelLong(year,monthNum)};
+  });
+}
+
+export function monthlyProjection(shifts,currency='EUR',asOf=today(),targetMonth=null){
+  date(asOf);
+  const currentKey=asOf.slice(0,7);
+  const key=targetMonth||currentKey;
+  const {year,monthNum}=parseMonthKey(key);
+  const daysInMonth=new Date(Date.UTC(year,monthNum,0)).getUTCDate();
+  const dayOfMonth=Number(asOf.slice(8,10));
+  const daysLeft=key<currentKey?0:key>currentKey?daysInMonth:Math.max(0,daysInMonth-dayOfMonth);
+  const monthLabel=monthLabelLong(year,monthNum);
+  let tracked=0,trackedToDate=0,shiftCount=0;
   for(const shift of shifts){
     if(shift.pay.rate.currency!==currency)continue;
     if(shift.date.slice(0,7)!==key)continue;
     const amount=shift.pay.total;
     if(!Number.isSafeInteger(amount)||amount<0)throw Error('A shift contains an invalid earnings amount.');
-    tracked=checkedSum(tracked,amount);
+    tracked=checkedSum(tracked,amount);shiftCount++;
     if(shift.date<=asOf)trackedToDate=checkedSum(trackedToDate,amount);
   }
-  const projected=daysLeft===0?tracked:Math.max(tracked,Math.round((trackedToDate/dayOfMonth)*daysInMonth));
-  return {monthLabel,tracked,projected,daysLeft,daysInMonth,dayOfMonth};
+  const projected=key<currentKey||key>currentKey||daysLeft===0?tracked:Math.max(tracked,Math.round((trackedToDate/dayOfMonth)*daysInMonth));
+  return {monthLabel,tracked,projected,daysLeft,daysInMonth,dayOfMonth,shiftCount};
 }

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {earningsReport,earningsPreset,monthlyProjection} from '../src/reports.js';
+import {earningsReport,earningsPreset,availableMonthOptions,monthRange,monthlyProjection} from '../src/reports.js';
 const shift=(date,total,currency='EUR')=>({date,start:'23:30',end:'01:00',pay:{total,rate:{currency}}});
 
 test('all-time earnings sum gross snapshots in cents and isolate currencies',()=>{
@@ -53,4 +53,21 @@ test('monthly projection matches month-end tracked total and paces mid-month est
  assert.equal(mid.daysLeft,16);
  const futureOnly=monthlyProjection([shift('2026-12-28',20000)],'EUR','2026-12-15');
  assert.equal(futureOnly.projected,20000); // never lower than already-tracked pay
+ const past=monthlyProjection(shifts,'EUR','2027-01-05','2026-12');
+ assert.equal(past.daysLeft,0);
+ assert.equal(past.projected,78000);
+ const emptyMonth=monthlyProjection(shifts,'EUR','2026-12-31','2026-10');
+ assert.equal(emptyMonth.shiftCount,0);
+ assert.equal(emptyMonth.tracked,0);
+ assert.equal(emptyMonth.projected,0);
+ const dec2025=monthlyProjection([shift('2025-12-15',12345),shift('2026-12-15',54321)],'EUR','2026-12-31','2025-12');
+ assert.equal(dec2025.tracked,12345); // distinct across years
+});
+test('availableMonthOptions lists distinct year-month periods newest first and keeps Dec to Jan distinct',()=>{
+ const shifts=[shift('2025-12-31',100),shift('2026-01-01',200),shift('2026-12-20',300),shift('2024-05-10',999,'GBP')];
+ const opts=availableMonthOptions(shifts,'EUR','2026-12-31');
+ assert.deepEqual(opts.map(o=>o.value),['2026-12','2026-11','2026-01','2025-12']);
+ assert.deepEqual(monthRange('2026-12'),{from:'2026-12-01',to:'2026-12-31',label:'December 2026',shortLabel:'Dec 2026',daysInMonth:31});
+ assert.deepEqual(monthRange('2024-02'),{from:'2024-02-01',to:'2024-02-29',label:'February 2024',shortLabel:'Feb 2024',daysInMonth:29});
+ assert.throws(()=>monthRange('2026-13'),/Invalid month/);
 });
