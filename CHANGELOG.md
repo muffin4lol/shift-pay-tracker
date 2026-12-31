@@ -1,3 +1,13 @@
+## Manual payouts and payslip PDF import
+
+- Restored manual payout entry as the primary Payouts action and paused Revenue browser sync in the UI.
+- Added local PDF text extraction with editable review, payment date/currency/net pay autofill and explicit covered-week selection.
+- Supports adding a payout or updating an existing entry; identical files select their previous payout, with fingerprint-based duplicate prevention.
+- PDF contents stay on the device; confirmed fields use the existing private workspace sync. Scans require manual entry.
+- Preserves existing manual entries, PDF metadata when editing and historical Revenue data in backups.
+- Added seven parsing/persistence regression tests and verified add/reimport/update in the production preview.
+- Updated compatible development dependencies to resolve reported advisories.
+
 # Release notes
 
 ## Backend Revenue sync implementation

@@ -1,0 +1,24 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {parsePayslip,moneyFromText,applyPayslip} from './payslip.js';
+const currencyList=['EUR','GBP','USD','CAD','AUD'];
+export default function PayslipImport({payouts,currency,onSave}){
+  const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
+  const live=useRef(true);useEffect(()=>{live.current=true;return()=>{live.current=false;};},[]);
+  async function upload(event){
+    const file=event.target.files[0];event.target.value='';if(!file)return;
+    setBusy(true);setError('');setMessage('');setDraft(null);
+    try{
+      const {readPayslipPdf}=await import('./payslipPdf.js');
+      const {text,fingerprint}=await readPayslipPdf(file);if(!live.current)return;
+      const parsed=parsePayslip(text),existing=payouts.find(p=>p.payslip?.fingerprint===fingerprint);
+      setDraft({fingerprint,targetId:existing?.id||'',amount:existing?(existing.amount/100).toFixed(2):parsed.amount===null?'':(parsed.amount/100).toFixed(2),date:existing?.date||parsed.date,week:existing?.week||'',currency:existing?.currency||parsed.currency||currency,notes:existing?.notes||'Payslip PDF import',warnings:parsed.warnings,periodEnd:parsed.periodEnd});
+      if(existing)setMessage('This PDF was imported before. Saving will update its existing payout.');
+    }catch(e){if(live.current)setError(e.message);}finally{if(live.current)setBusy(false);}
+  }
+  function submit(event){
+    event.preventDefault();setError('');
+    try{const next=applyPayslip(payouts,{...draft,amount:moneyFromText(draft.amount)});if(onSave(next)){setMessage(draft.targetId?'Payout updated. Check the header for cloud save status.':'Payout added. Check the header for cloud save status.');setDraft(null);}}catch(e){setError(e.message);}
+  }
+  const change=(key,value)=>setDraft(d=>({...d,[key]:value}));
+  return <section className="panel payslip-import" aria-labelledby="payslip-heading"><h2 id="payslip-heading">Import a payslip PDF</h2><p>Fill payout details from a payslip, then review and save. The PDF is read on this device and is not uploaded or stored. Only the payout fields and a duplicate-check fingerprint sync to your account.</p><label className="import-label">{busy?'Reading payslip…':'Choose payslip PDF'}<input type="file" accept=".pdf,application/pdf" disabled={busy} onChange={upload}/></label><p className="form-help">Text-based PDFs · up to 10 MB / 10 pages. Scans and payroll history tables are not automatically recognised. Manual entry remains available below.</p>{busy&&<p role="status">Reading payslip on your device…</p>}{error&&<p className="error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}{draft&&<form onSubmit={submit}><h3>Review payout details</h3><ul>{draft.warnings.map(w=><li key={w}>{w}</li>)}</ul>{draft.periodEnd&&<p>Document period end: {draft.periodEnd}. Confirm which week this payout covers.</p>}<label>Add or update<select value={draft.targetId} onChange={e=>change('targetId',e.target.value)}><option value="">Add a new payout</option>{payouts.map(p=><option key={p.id} value={p.id}>Update {p.date} · {p.currency} {(p.amount/100).toFixed(2)} · week {p.week}</option>)}</select></label><div className="form-row"><label>Net amount received<input required inputMode="decimal" value={draft.amount} onChange={e=>change('amount',e.target.value)} placeholder="273.45"/></label><label>Currency<select value={draft.currency} onChange={e=>change('currency',e.target.value)}>{currencyList.map(c=><option key={c}>{c}</option>)}</select></label></div><div className="form-row"><label>Payment date<input required type="date" value={draft.date} onChange={e=>change('date',e.target.value)}/></label><label>Week covered (any date)<input required type="date" value={draft.week} onChange={e=>change('week',e.target.value)}/></label></div><label>Notes<textarea maxLength="2000" value={draft.notes} onChange={e=>change('notes',e.target.value)}/></label>{payouts.some(p=>p.id!==draft.targetId&&p.date===draft.date&&p.currency===draft.currency&&(p.amount/100).toFixed(2)===draft.amount)&&<p className="notice">A payout with the same date and amount exists. Select it above to update rather than add another payment.</p>}<p className="form-help">Use the current-period net pay, not gross pay or year-to-date totals. A payslip is not proof of a bank deposit. Selecting an existing payout replaces its details when you save.</p><div className="entry-actions"><button className="primary">{draft.targetId?'Update payout':'Add payout'}</button><button type="button" onClick={()=>setDraft(null)}>Cancel import</button></div></form>}</section>;
+}

@@ -186,10 +186,20 @@ Select **Show monthly breakdown** to see months grouped by year. Months with no 
 
 `tests/reports.test.js` covers totals, currencies, monthly gaps/year boundaries, inclusive/single-ended/empty ranges, presets, invalid dates, money precision, 50,000 records and equivalent results in Dublin/Los Angeles/Auckland timezones. Run `npm test` and `npm run build` before deploying with the existing GitHub Pages workflow.
 
-## Backend Revenue payroll sync
+## Archived Revenue browser prototype
 
-Payouts uses a separate authenticated browser backend: click Sync, log in through an inline private Revenue browser, then the backend automatically collects payroll and saves it to the account workspace. No extension or helper popup is used. Confirm the EUR job and covered-period rule first. Multiple employments require a first-time selection. Existing imported records and bank payouts are preserved.
+The browser-sync prototype is paused. It is not part of the current Payouts flow. Its source and [technical guide](server/README.md) remain for reference pending Revenue's guidance on a supported integration. Do not start or provision a browser backend for PDF import.
 
-See [server/README.md](server/README.md) for local setup, API, privacy model, Docker hosting, tests and live acceptance. Set frontend `VITE_REVENUE_BACKEND_URL` (GitHub variable `REVENUE_BACKEND_URL`) after provisioning a trusted HTTPS backend. No database migration or service-role key is required. GitHub Pages alone cannot run Chromium. The feature stays disabled until its backend and account authentication are configured.
+## Payouts: manual entry and payslip PDF import
 
-The full browser journey passes against synthetic pages; live authenticated Revenue navigation and Docker-host compatibility remain pending verification. This is browser automation rather than an official employee Revenue API.
+Revenue browser syncing is paused and removed from the Payouts screen pending a supported integration decision. Existing workspace data, including previously imported payroll records, remains in JSON backups; those payroll records are not automatically converted to bank payouts. The browser backend is no longer needed for the app.
+
+Use **Payouts → Record payout** to enter or edit an amount, payment date, covered week, currency and notes manually. Or choose **Import a payslip PDF → Choose payslip PDF**. Text extraction runs entirely in the browser using a bundled PDF.js worker, with no external extraction service. The original PDF, filename and extracted text are not uploaded or saved. Only confirmed payout fields and a SHA-256 file fingerprint are persisted through the existing account/offline sync. No SQL migration is required.
+
+The importer recognises labelled current net pay (for example `Net Pay: EUR 432.10`) and pay/payment dates in DD/MM/YYYY or ISO format. It never substitutes gross or year-to-date pay for an unrecognised net amount. Ambiguous/missing fields require manual completion. Currency defaults to the current display setting if no unique supported currency is recognised, with a review warning.
+
+Review the fields, choose the covered work week explicitly, and save. Choose **Add or update** to replace an existing manual payout. Reimporting the identical PDF automatically selects its existing payout and cannot create a duplicate. Different PDFs with matching date/amount produce a possible-duplicate warning; select the existing payout if appropriate. Manually editing a payout preserves its PDF fingerprint. A fingerprint prevents byte-identical duplicates, not differently generated copies of the same payslip.
+
+Limits: 10 MB, 10 pages, 200,000 extracted characters and a 20-second parsing deadline. Scanned/image-only documents need manual entry; OCR is not implemented. Password-protected PDFs require an unlocked local copy. General payroll history tables and arbitrary payslip layouts are not guaranteed. A payslip is not proof of a bank deposit. Payout reconciliation still compares recorded net receipts with gross shift estimates, so differences can include deductions.
+
+Validation: `npm test` covers labelled extraction, cents arithmetic, ambiguous/YTD rejection, invalid dates, create/update, fingerprint duplicates and backup round trips. Production-browser smoke test: upload a synthetic text payslip, confirm the work week, save, reimport and update; confirm one history entry remains. Test manual payout editing and JSON backup/restore. Repeat on another signed-in device to verify cloud persistence. A synthetic test document is included at `tests/fixtures/payslip-synthetic.pdf` (EUR 432.10, payment date 31/12/2026). PDF.js requires Node >=22.13 for the build environment.

@@ -14,3 +14,10 @@ test('imported Revenue records persist through cloud adapter and load on indepen
  const records=mergePayrollRecords([],[{employerNumber:'1234567AB',employerName:'Example',employmentId:'1',taxYear:2026,payDate:'2026-11-19',gross:50000,incomeTax:1000,usc:300,prsi:2100,lpt:0,rateId:'default',periodStart:'2026-11-09',periodEnd:'2026-11-15'}],a.data.rates);
  a.sync.save({...a.data,payrollRecords:records});await settle();const b=device(s);await b.sync.start();assert.deepEqual(b.data.payrollRecords,records);assert.equal(b.status.kind,'saved');a.sync.stop();b.sync.stop();
 });
+
+test('PDF payout fields and duplicate fingerprint survive cloud load on a second device',async()=>{
+ const {applyPayslip}=await import('../src/payslip.js');const s=server(),a=device(s);await a.sync.start();
+ const payouts=applyPayslip(a.data.payouts,{amount:43210,date:'2026-12-31',week:'2026-12-27',currency:'EUR',notes:'Reviewed payslip',fingerprint:'a'.repeat(64)});
+ a.sync.save({...a.data,payouts});await settle();const b=device(s);await b.sync.start();
+ assert.deepEqual(b.data.payouts,payouts);assert.throws(()=>applyPayslip(b.data.payouts,{amount:43210,date:'2026-12-31',week:'2026-12-27',currency:'EUR',notes:'',fingerprint:'a'.repeat(64)}),/already linked/);a.sync.stop();b.sync.stop();
+});
