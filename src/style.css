@@ -40,7 +40,7 @@ header{height:68px;border-bottom:1px solid var(--line);padding:0 42px;background
 .breadcrumb span{margin:0 12px;color:var(--muted);font-weight:400}
 .breadcrumb strong{color:var(--text);font-weight:600}
 .header-right{display:flex;align-items:center;gap:8px;color:var(--green);font-size:11px;font-weight:400;flex-wrap:wrap}
-.header-right select{margin-left:18px;height:39px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:12px;font-weight:600}
+.header-right select{margin-left:18px;height:39px;padding:0 28px 0 14px;border:1px solid var(--line);border-radius:8px;background-color:var(--panel);color:var(--text);font-size:12px;font-weight:600}
 .local-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
 
 .content{max-width:1600px;margin:auto;padding:29px 42px 0}
@@ -122,7 +122,7 @@ h1{font-size:34px;letter-spacing:-.8px;line-height:1.25;font-weight:700;margin:0
 /* Table Filters (3 equal stacked labeled inputs per Figma) */
 .filters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;padding:0 24px 16px}
 .filters label{display:flex;flex-direction:column;gap:6px;color:var(--text);font-size:12px;font-weight:600}
-.filters input,.filters select{height:41px;padding:0 12px;font-size:12px;font-weight:400;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;width:100%}
+.filters input,.filters select{height:41px;padding:0 12px;font-size:12px;font-weight:400;border:1px solid var(--line);background-color:var(--panel);color:var(--text);border-radius:8px;width:100%}
 .table-wrap{overflow-x:auto;padding:0 24px}
 table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px;text-align:left}
 th{font-size:10px;letter-spacing:.4px;color:var(--muted);font-weight:600;background:transparent;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -206,7 +206,7 @@ small{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-weight
 .admin-list{margin:22px 0}
 .admin-list .panel-title{flex-direction:column;align-items:stretch;gap:12px;padding:24px 24px 12px}
 .admin-list .panel-title>button{width:100%;height:39px}
-.admin-list select{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 10px;border-radius:6px;font-size:12px}
+.admin-list select{border:1px solid var(--line);background-color:var(--panel);color:var(--text);padding:6px 32px 6px 10px;border-radius:6px;font-size:12px}
 .admin-list td{height:56px;padding:12px 0}
 .user-id{font-family:monospace;font-size:9px}
 .pagination{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:16px 24px 20px;gap:12px;font-size:12px;text-align:center}
@@ -226,8 +226,14 @@ dialog::backdrop{background:rgba(22,33,31,.45);backdrop-filter:blur(2px)}
 .modal-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .modal-heading h2{font-size:20px;font-weight:700;letter-spacing:-.4px;margin:0}
 form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;margin-bottom:16px;color:var(--text)}
-form input,form select,textarea{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:0 12px;height:41px;border-radius:8px;width:100%;min-width:0;font-size:12px;font-weight:400}
-textarea{min-height:80px;padding:10px 12px;height:auto;resize:vertical}
+form input,form select,textarea{background-color:var(--panel);border:1px solid var(--line);color:var(--text);padding:0 12px;height:41px;border-radius:8px;width:100%;min-width:0;font-size:12px;font-weight:400}
+form select,.filters select,.admin-list select,.header-right select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237c8782' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.app.dark form select,.app.dark .filters select,.app.dark .admin-list select,.app.dark .header-right select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a2b5aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+textarea{min-height:41px;padding:10px 12px;height:41px;line-height:19px;resize:none}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237c8782' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.app.dark select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a2b5aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.header-right select{background-position:right 10px center;padding-right:28px}
+.content{padding-bottom:8px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .estimate-preview{background:var(--soft);padding:16px;border-radius:8px;display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px;gap:8px;margin-bottom:14px}
 .estimate-preview strong{font-size:14px;font-weight:600}
