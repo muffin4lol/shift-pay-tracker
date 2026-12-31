@@ -1,31 +1,34 @@
-import React,{useMemo,useState} from 'react';
-import {ChevronLeft,ChevronRight,TrendingUp} from 'lucide-react';
-import {earningsReport,earningsPreset} from './reports.js';
+import React,{useState} from 'react';
+import {ChevronLeft,ChevronRight} from 'lucide-react';
+import {shortPeriodLabel} from './overview.js';
 const money=(amount,currency)=>new Intl.NumberFormat('en-IE',{style:'currency',currency}).format(amount/100);
 const monthName=month=>new Intl.DateTimeFormat('en-IE',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2000,month-1,1)));
 const pageSize=24;
-export default function EarningsReport({shifts,currency}){
-  const [range,setRange]=useState({from:'',to:''}),[page,setPage]=useState(0),[expanded,setExpanded]=useState(false);
-  const {report,error}=useMemo(()=>{try{return {report:earningsReport(shifts,{currency,...range})};}catch(e){return {error:e.message};}},[shifts,currency,range]);
-  const change=next=>{setRange(next);setPage(0);};
-  const activePage=Math.min(page,Math.max(0,Math.ceil((report?.months.length||0)/pageSize)-1));
-  const visible=report?.months.slice(activePage*pageSize,(activePage+1)*pageSize)||[];
-  const years=[...new Set(visible.map(m=>m.year))];
-  return <section className="panel earnings-report" aria-labelledby="earnings-heading">
-    <div className="earnings-top"><div><p className="eyebrow">EARNINGS SUMMARY</p><h2 id="earnings-heading">Total Money Earned</h2><p>{range.from||range.to?'Selected period':'All time'} · Estimated gross shift pay, including premiums · {currency}</p></div><strong className="earnings-total" aria-live="polite">{report?money(report.total,currency):'—'}<TrendingUp size={24}/></strong></div>
-    <form className="earnings-range" onSubmit={e=>e.preventDefault()} aria-label="Earnings date range">
-      <label>From<input type="date" value={range.from} aria-invalid={!!error} aria-describedby={error?'earnings-error':undefined} onChange={e=>change({...range,from:e.target.value})}/></label>
-      <label>To<input type="date" value={range.to} aria-invalid={!!error} aria-describedby={error?'earnings-error':undefined} onChange={e=>change({...range,to:e.target.value})}/></label>
-      <button type="button" onClick={()=>change({from:'',to:''})} disabled={!range.from&&!range.to}>Clear dates</button>
-    </form>
-    <div className="earnings-presets" aria-label="Quick earnings periods">{['This Month','Last Month','Last 3 Months','This Year'].map(name=><button key={name} onClick={()=>change(earningsPreset(name))}>{name}</button>)}</div>
-    <p className="earnings-help">Dates include both endpoints and use each shift’s recorded start date. Presets ending this month or year run through today. Last 3 Months includes this month and the previous two.</p>
-    {error?<p id="earnings-error" className="error" role="alert">{error}</p>:<>
-      <p className="earnings-result" role="status">{report.count?`${report.count} ${report.count===1?'shift':'shifts'} in this period.`:'No earnings found for this period'}</p>
-      <button className="earnings-toggle" aria-expanded={expanded} aria-controls="earnings-months" onClick={()=>setExpanded(!expanded)}>{expanded?'Hide':'Show'} monthly breakdown</button>
-      <div id="earnings-months" hidden={!expanded}>{years.map(year=><div className="earnings-year" key={year}><h3>{year}</h3><div className="table-wrap"><table><thead><tr><th scope="col">MONTH</th><th scope="col">SHIFTS</th><th scope="col">EARNINGS ({currency})</th></tr></thead><tbody>{visible.filter(m=>m.year===year).map(m=><tr key={m.key}><th scope="row">{monthName(m.month)}</th><td>{m.count}</td><td>{money(m.total,currency)}</td></tr>)}</tbody></table></div></div>)}
-      {!report.months.length&&<p className="earnings-help">Your monthly breakdown will appear when you add shifts or choose a date range.</p>}
-      {report.months.length>pageSize&&<div className="pagination"><button aria-label="Previous earnings months" disabled={activePage===0} onClick={()=>setPage(activePage-1)}><ChevronLeft size={16}/></button><span>Months {activePage*pageSize+1}–{Math.min((activePage+1)*pageSize,report.months.length)} of {report.months.length}</span><button aria-label="Next earnings months" disabled={(activePage+1)*pageSize>=report.months.length} onClick={()=>setPage(activePage+1)}><ChevronRight size={16}/></button></div>}</div>
-    </>}
-  </section>;
+export default function EarningsReport({report,currency,onPeriodChange,unconfirmed=false}){
+  const {period,label,total,count,months,projection}=report;
+  const change=onPeriodChange;
+  return <>
+    <section className="panel earnings-report overview-earnings" aria-labelledby="earnings-heading">
+      <div className="earnings-top"><div><h2 id="earnings-heading">{period?`${label} earnings`:'All-time earnings'}</h2><strong className="earnings-total" aria-live="polite">{money(total,currency)}</strong><p className="earnings-result" role="status">{count} {count===1?'shift':'shifts'}</p></div>
+        <div className="month-filter"><h3 id="month-filter-label">Filter by month</h3><div className="month-options" role="group" aria-labelledby="month-filter-label" aria-description="Scroll horizontally for more months. Each button includes its year.">
+          {['',...months].map(value=><button type="button" className="month-option" key={value||'all'} aria-pressed={period===value} aria-label={value?new Intl.DateTimeFormat('en-IE',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value+'-01T00:00:00Z')):'All time'} onClick={()=>change(value)}>{shortPeriodLabel(value)}{period===value&&<span className="sr-only"> selected</span>}</button>)}
+        </div></div>
+      </div>
+      {unconfirmed&&<p className="earnings-help" role="status">Showing this device’s data. Cloud data could not be confirmed; retry sync before treating a month as empty.</p>}
+    </section>
+    <section className="panel monthly-projection" aria-labelledby="projection-heading">
+      <div className="projection-heading"><h2 id="projection-heading">Monthly Pay Projection</h2>{period&&<span>{label}</span>}</div>
+      <div aria-live="polite">{projection.kind==='all-time'?<p>Select a month above to see its pay projection.</p>:projection.kind==='empty'?<p>{unconfirmed?'Cloud data could not be confirmed. Retry sync to check this month.':'No tracked shifts for this month.'}</p>:<><div className="projection-values"><div className="projection-total"><strong>{money(projection.total,currency)}</strong><span>Month-end estimate</span></div><div><span>Tracked shift pay</span><strong>{money(projection.tracked,currency)}</strong></div><div><span>Days left in month</span><strong>{projection.daysLeft}</strong></div></div><p className="projection-help">All recorded shifts, including future scheduled shifts. Estimated gross pay.</p></>}</div>
+    </section>
+
+  </>;
+}
+
+export function MonthlyBreakdown({report,currency,unconfirmed=false}){
+  const [page,setPage]=useState(0),[expanded,setExpanded]=useState(false);
+  const activePage=Math.min(page,Math.max(0,Math.ceil(report.breakdown.length/pageSize)-1));
+  const visible=report.breakdown.slice(activePage*pageSize,(activePage+1)*pageSize),years=[...new Set(visible.map(m=>m.year))];
+  return (
+    <div className="overview-breakdown"><button className="earnings-toggle" aria-expanded={expanded} aria-controls="earnings-months" onClick={()=>setExpanded(!expanded)}>{expanded?'Hide':'Show'} monthly breakdown</button><div id="earnings-months" className="panel" hidden={!expanded}>{years.map(year=><div className="earnings-year" key={year}><h3>{year}</h3><div className="table-wrap"><table><thead><tr><th scope="col">MONTH</th><th scope="col">SHIFTS</th><th scope="col">EARNINGS ({currency})</th></tr></thead><tbody>{visible.filter(m=>m.year===year).map(m=><tr key={m.key}><th scope="row">{monthName(m.month)}</th><td>{m.count}</td><td>{money(m.total,currency)}</td></tr>)}</tbody></table></div></div>)}{!visible.length&&<p className="earnings-help">{unconfirmed?'Retry cloud sync to confirm this period.':'No earnings found for this period'}</p>}{report.breakdown.length>pageSize&&<div className="pagination"><button aria-label="Previous earnings months" disabled={activePage===0} onClick={()=>setPage(activePage-1)}><ChevronLeft size={16}/></button><span>Months {activePage*pageSize+1}–{Math.min((activePage+1)*pageSize,report.breakdown.length)} of {report.breakdown.length}</span><button aria-label="Next earnings months" disabled={(activePage+1)*pageSize>=report.breakdown.length} onClick={()=>setPage(activePage+1)}><ChevronRight size={16}/></button></div>}</div></div>
+  );
 }

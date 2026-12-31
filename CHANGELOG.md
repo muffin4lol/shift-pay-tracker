@@ -1,3 +1,12 @@
+## Overview month filter and recorded-shift projection
+
+- Implemented the scoped Figma Overview update for desktop/mobile and light/dark themes.
+- Replaced independent Overview date ranges with one year/month selection shared by earnings, monthly projection and the shift list. All time restores the full set; empty months show zero earnings and a month-specific empty state.
+- Projection uses every recorded shift in the selected month, including future scheduled shifts, as approved. No extrapolation or historic snapshot changes.
+- Preserved sorting, whole-workspace CSV export, charts/weekly cards, account storage and day controls on other screens. Retained the optional monthly breakdown below the list.
+- Added a self-hosted Inter font, selected/focus states, responsive shift cards and a dark weekly card.
+- Added nine regression tests; all 100 tests and the production build pass. Browser checks cover period transitions, keyboard controls, currency isolation and desktop/mobile themes.
+
 ## Automatic payslip week detection
 
 - Fill the covered week from explicit Sunday week-ending dates or complete Monday–Sunday period ranges, including fragmented PDF labels and English month names.
