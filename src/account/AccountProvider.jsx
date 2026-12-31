@@ -1,4 +1,5 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
+import {TrendingUp} from 'lucide-react';
 import {supabase,configured,configurationError,rpc} from './client';
 import {defaults,validatePreferences,validateProfile,accessError} from './model';
 import {accountQueue} from './pending';
@@ -95,7 +96,7 @@ export function AccountGate({children}) {
   if(!auth.account||auth.recovery)return <LoginScreen/>;
   return children;
 }
-function AccountScreen({children}){return <div className="account-screen"><section className="account-card"><div className="account-brand">↗ shiftpay</div>{children}</section></div>;}
+function AccountScreen({children}){const isDark=typeof localStorage!=='undefined'&&localStorage.getItem('spt-theme')==='dark';return <div className={'account-screen'+(isDark?' dark':'')}><section className="account-card"><div className="account-brand"><span className="brand-mark"><TrendingUp size={24}/></span><span>shiftpay</span></div>{children}</section></div>;}
 function LoginScreen(){
   const auth=useAccount();const [mode,setMode]=useState('login'),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
   async function submit(e){
