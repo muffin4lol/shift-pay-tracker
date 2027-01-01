@@ -1,3 +1,11 @@
+## Shift Pay — Phase 1 Official Release
+
+Released: 1 January 2027
+
+- Formally published the **Phase 1** README covering all live features, usage guide, calculation/privacy notes, local development, deployment, and project structure.
+- Documented the upcoming roadmap: **income-based Money Manager** *(coming soon)*.
+- Consolidates all Phase 1 capabilities: shared Overview **Filter by month** & **Monthly Pay Projection**, fixed **Sunday rate (optional)** override in weekly roster entry, **Sunday Pay** rate preset, unified floating `Select` / `DatePicker` / `TimePicker` controls across all screens and modals, 3-column **Hourly rates** table, in-browser **Payslip PDF import**, payout reconciliation, JSON/CSV backups, light/dark themes, and optional Supabase accounts/cloud sync/admin controls.
+
 ## Overview month filter and recorded-shift projection
 
 - Implemented the scoped Figma Overview update for desktop/mobile and light/dark themes.
