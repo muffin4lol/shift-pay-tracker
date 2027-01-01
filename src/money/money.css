@@ -177,7 +177,6 @@ main { transition: margin-left 0.2s ease, width 0.2s ease; }
 .nav-active-list button.active { background: var(--mm-soft); color: var(--mm-text); font-weight: 600; }
 .nav-active-list button.active svg { color: var(--mm-inflow); }
 .aside-bottom { padding-top: 20px; }
-.nav-mobile-mm { display: none; }
 
 /* Collapsed 64px Icon Rail */
 aside.is-collapsed {
@@ -1048,7 +1047,7 @@ aside.is-collapsed .aside-bottom {
 .mm-swatch.active { border-color: var(--mm-text); transform: scale(1.08); }
 
 /* Mobile-only Native Floating Pill Shell (Section 08 M01–M14) */
-.mm-mobile-topbar, .mm-mobile-nav, .mm-fab, .mm-mobile-heading, .mm-sheet-handle { display: none; }
+.mm-mobile-topbar, .mm-mobile-nav, .mm-fab, .mm-sheet-handle { display: none; }
 
 @media (max-width: 1080px) {
   .mm-grid-2, .mm-grid-home-bottom { grid-template-columns: 1fr; }
@@ -1066,27 +1065,28 @@ aside.is-collapsed .aside-bottom {
     .unified-topbar .mm-topbar-title { font-size: 17px; }
     .unified-topbar .header-right { gap: 3px; }
   }
-  .content { padding: 20px 17px 0; }
-  .mm-card { border-radius: 22px; }
-  .nav-mobile-mm { display: inline-flex; }
-  .sidebar-head, .ws-switcher, .ws-rail-trigger, .rail-divider, .nav-label-active, .ws-popover, .rail-tooltip { display: none !important; }
+  .content { padding: 14px 16px 28px; }
+  .panel, .stat, .week-card { border-radius: 22px; }
+  .app aside, .ws-popover, .rail-tooltip { display: none; }
+  .mobile-workspaces {
+    position: sticky; top: 0; z-index: 26;
+    background: var(--mm-app); padding: 10px 16px 6px;
+  }
+  .mobile-workspaces .ws-switcher { border-radius: 999px; margin: 0; }
+  .mobile-workspaces button { height: 38px; border-radius: 999px; }
+  header.unified-topbar { background: var(--mm-app); border: none; min-height: 48px; padding-block: 4px; }
+  .unified-topbar .mm-topbar-title { font-size: clamp(16px,5vw,20px); }
+  .sp-more button { height: auto; width: 100%; text-align: left; }
+  .content > .page-title { margin-bottom: 16px; }
+  .content > .page-title > div:first-child { display: none; }
+  .page-title .entry-actions { justify-content: center; }
+  .page-title .entry-actions button { flex: none; border-radius: 999px; background: var(--mm-elevated); }
+  .earnings-month-btn { min-width: 0; padding: 0 2px; font-size: clamp(10px,3vw,12px); border-radius: 999px; }
   .app { --safe-bottom: env(safe-area-inset-bottom, 0px); }
-  .app main { min-width: 0; padding-bottom: calc(65px + var(--safe-bottom)); transition: none; }
-  .app aside {
-    width: 100%; padding: 5px 4px calc(5px + var(--safe-bottom));
-    height: calc(65px + var(--safe-bottom)); overflow: visible;
-    border-right: 0; transition: none;
-  }
-  .nav-active-list { display: flex; width: 100%; height: 100%; gap: 2px; }
-  .nav-active-list button {
-    min-width: 0; flex: 1 1 0; padding: 6px 0 0; gap: 6px;
-    justify-content: flex-start; line-height: 10px; border-radius: 9px;
-  }
-  .nav-active-list button svg { flex-shrink: 0; }
+  .app main { min-width: 0; padding-bottom: calc(144px + var(--safe-bottom)); transition: none; }
   .app.sidebar-collapsed main { margin-left: 0; width: 100%; }
   /* Hide desktop sidebar & topbar when inside Money Manager on mobile */
-  .app.in-money aside { display: none; }
-  .app.in-money main { margin-left: 0; width: 100%; padding-bottom: calc(104px + var(--safe-bottom)); background: var(--mm-app); min-height: 100dvh; }
+  .app.in-money main { margin-left: 0; width: 100%; background: var(--mm-app); min-height: 100dvh; }
   .app.in-money .mm-topbar { display: none; }
   .app.in-money .mm-wrap { padding: 14px 16px 28px; }
 
@@ -1140,14 +1140,6 @@ aside.is-collapsed .aside-bottom {
     border-radius: 999px;
     color: var(--mm-text);
   }
-  .mm-mobile-heading {
-    display: block;
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: -0.6px;
-    color: var(--mm-text);
-    margin: 6px 0 12px;
-  }
   .mm-subbar { justify-content: center; margin-bottom: 14px; }
   .mm-card { border-radius: 22px; padding: 18px; }
   .mm-filters { grid-template-columns: 1fr; }
@@ -1161,7 +1153,7 @@ aside.is-collapsed .aside-bottom {
   }
 
   /* Floating green + FAB */
-  .mm-fab {
+  .app .mm-fab {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1176,7 +1168,7 @@ aside.is-collapsed .aside-bottom {
     background: var(--mm-inflow);
     color: #ffffff;
     box-shadow: 0 10px 26px rgba(56, 193, 114, 0.38);
-    z-index: 30;
+    z-index: 27;
   }
 
   /* Floating glass pill 5-tab bottom navigation bar */
@@ -1196,7 +1188,7 @@ aside.is-collapsed .aside-bottom {
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: var(--mm-glass-shadow);
-    z-index: 30;
+    z-index: 27;
   }
   .mm-mobile-nav button {
     min-width: 0;
@@ -1213,6 +1205,7 @@ aside.is-collapsed .aside-bottom {
     font-size: 10px;
     font-weight: 500;
   }
+  .mm-mobile-nav button svg { width: 19px; height: 19px; }
   .mm-mobile-nav button.active {
     background: var(--mm-soft);
     color: var(--mm-inflow);

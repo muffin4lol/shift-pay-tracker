@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Bell, Search, SlidersHorizontal, Plus, ChevronRight, Home, Wallet,
-  PieChart, BarChart3, MoreHorizontal, Calendar, ListFilter, Upload,
+  Bell, Search, SlidersHorizontal, Plus, ChevronRight, Wallet,
+  Calendar, ListFilter, Upload,
   Settings, Pencil, Trash2, ShieldCheck, AlertTriangle, Check, Download,
   TrendingUp, Clock, Moon, Sun, ArrowLeftRight,
 } from 'lucide-react';
@@ -374,9 +374,6 @@ export default function MoneyManager({
       </div>
 
       <div className="mm-wrap">
-        {['MM:Overview', 'MM:Budgets', 'MM:Scheduled', 'MM:More', 'MM:Transactions', 'MM:Import', 'MM:Settings'].includes(tab) && (
-          <h1 className="mm-mobile-heading">{viewTitle}</h1>
-        )}
 
         {notice && (
           <div className="notice" role="status">
@@ -1171,24 +1168,6 @@ export default function MoneyManager({
         </button>
       )}
 
-      {/* Mobile Native Floating Glass Pill 5-Tab Navigation Bar */}
-      <nav className="mm-mobile-nav" aria-label="Money Manager navigation">
-        {[
-          ['MM:Home', Home, 'Home'],
-          ['MM:Accounts', Wallet, 'Accounts'],
-          ['MM:Overview', PieChart, 'Overview'],
-          ['MM:Budgets', BarChart3, 'Budgets'],
-          ['MM:More', MoreHorizontal, 'More'],
-        ].map(([id, Icon, label]) => {
-          const active = tab === id || (id === 'MM:More' && ['MM:Scheduled', 'MM:Transactions', 'MM:Import', 'MM:Settings'].includes(tab));
-          return (
-            <button key={id} type="button" className={active ? 'active' : ''} onClick={() => setTab(id)}>
-              <Icon size={19} strokeWidth={1.9} />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </nav>
 
       {/* Modals & Bottom Sheets */}
       {modal?.type === 'tx' && (
