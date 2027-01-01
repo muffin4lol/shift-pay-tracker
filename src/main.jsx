@@ -30,7 +30,7 @@ const auth=useAccount();const workspace=useWorkspace(auth);const data=workspace.
 // Preserve the phone selection and desktop rail preference across rotations.
 useEffect(()=>{if(mobile)window.scrollTo(0,0);},[mobile,requestedTab]);
 const sidebarCollapsed=!mobile&&railPreference;
-const tab=!mobile&&['Overview','More'].includes(requestedTab)?'Shifts':!mobile&&requestedTab==='MM:More'?'MM:Home':requestedTab;
+const tab=!mobile&&requestedTab==='More'?'Overview':!mobile&&requestedTab==='MM:More'?'MM:Home':requestedTab;
 useEffect(()=>{if(tab.startsWith('MM:'))setLastMmTab(tab);else setLastSpTab(tab);},[tab]);
 useEffect(()=>{localStorage.setItem('spt-sidebar-collapsed',railPreference?'1':'0');if(!sidebarCollapsed)setWsPopoverOpen(false);},[railPreference,sidebarCollapsed]);
 useEffect(()=>{if(!wsPopoverOpen)return;const onKey=e=>{if(e.key==='Escape')setWsPopoverOpen(false);};const onDown=e=>{if(!e.target.closest?.('.ws-popover')&&!e.target.closest?.('.ws-rail-trigger'))setWsPopoverOpen(false);};window.addEventListener('keydown',onKey);window.addEventListener('mousedown',onDown);return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('mousedown',onDown);};},[wsPopoverOpen]);
@@ -50,12 +50,12 @@ function Stat({label,value,sub,icon:Icon,accent,wide}){return <article className
 if(!workspace.ready)return <main className="content"><h1>Opening your data…</h1><p role="status">{workspace.status.message}</p><button onClick={workspace.retry}>Retry</button></main>;
 const initials=auth.profile?.display_name?auth.profile.display_name.trim().split(/\s+/).map(p=>p[0]).join('').slice(0,2).toUpperCase():'ME';
 const inMoney=tab.startsWith('MM:');
-const spNav=[['Overview','Overview',LayoutGrid],['Shifts','Shifts',Clock],['Weekly view','Weekly view',Calendar],['Payouts','Payouts',Wallet],['Settings','Settings',Settings],['Account','Account',UserRound],...(auth.role==='admin'?[['Admin','Admin',ShieldCheck]]:[])];
+const spNav=[['Overview',mobile?'Overview':'Home',mobile?LayoutGrid:Home],['Shifts','Shifts',Clock],['Weekly view','Weekly view',Calendar],['Payouts','Payouts',Wallet],['Settings','Settings',Settings],['Account','Account',UserRound],...(auth.role==='admin'?[['Admin','Admin',ShieldCheck]]:[])];
 const mmNav=[['MM:Home','Home',Home],['MM:Accounts','Accounts',Wallet],['MM:Overview','Overview',PieChart],['MM:Budgets','Budgets',BarChart3],['MM:Scheduled','Scheduled',Calendar],['MM:Transactions','Transactions',ListFilter],['MM:Import','CSV Import',Upload],['MM:Settings','MM Settings',Settings]];
-const activeNav=inMoney?mmNav:spNav.filter(([id])=>id!=='Overview');
+const activeNav=inMoney?mmNav:spNav;
 const primary=inMoney?mmNav.slice(0,4):spNav.slice(0,4);
 const more=inMoney?'MM:More':'More';
-const mobileTitle=inMoney?(mmNav.find(([id])=>id===tab)?.[1]||'More'):tab;
+const pageTitle=activeNav.find(([id])=>id===tab)?.[1]||'More';
 const navigate=id=>{
   if(id===tab)return;
   setTab(id);
@@ -69,7 +69,7 @@ const switcher=<div className="ws-switcher" role="group" aria-label="Switch work
 </div>;
 return <div className={'app '+theme+' '+(auth.enabled?auth.preferences.density:'comfortable')+(inMoney?' in-money':'')+(sidebarCollapsed?' sidebar-collapsed':'')}><aside className={sidebarCollapsed?'is-collapsed':''}>
 <div className="sidebar-head">
-  <a className="brand" href="#" onClick={e=>{e.preventDefault();setTab(inMoney?'MM:Home':'Shifts')}} title={inMoney?'MONEY':'Shift Pay'} aria-label={inMoney?'MONEY Home':'Shift Pay Shifts'}>
+  <a className="brand" href="#" onClick={e=>{e.preventDefault();navigate(inMoney?'MM:Home':'Overview')}} title={inMoney?'MONEY':'Shift Pay'} aria-label={inMoney?'MONEY Home':'Shift Pay Home'}>
     <span className="brand-mark">{inMoney?<Wallet size={20} strokeWidth={1.9}/>:<TrendingUp size={20} strokeWidth={1.9}/>}</span>
     {!sidebarCollapsed&&<span><span className={inMoney?'brand-word brand-money':'brand-word'}>{inMoney?'MONEY':'Shift Pay'}</span><small>{inMoney?'BY SHIFT PAY · MANUAL':'MAKE EVERY HOUR COUNT'}</small></span>}
   </a>
@@ -123,7 +123,7 @@ return <div className={'app '+theme+' '+(auth.enabled?auth.preferences.density:'
     })}
   </nav>
 </>}
-{(!inMoney||mobile)&&<header className="unified-topbar"><div className="mm-topbar-left"><h1 className="mm-topbar-title">{mobileTitle}</h1></div><div className="header-right"><button className="icon mobile-theme" aria-label="Toggle color theme" onClick={changeTheme}>{theme==='light'?<Moon size={16}/>:<Sun size={16}/>}</button><span className="sync-label" role="status"><span className="local-dot"/> {workspace.status.message}</span> <FloatingSelect compact ariaLabel="Display currency" value={currency} onChange={changeCurrency} options={currencies}/></div></header>}
+{(!inMoney||mobile)&&<header className="unified-topbar"><div className="mm-topbar-left"><h1 className="mm-topbar-title">{pageTitle}</h1></div><div className="header-right"><button className="icon mobile-theme" aria-label="Toggle color theme" onClick={changeTheme}>{theme==='light'?<Moon size={16}/>:<Sun size={16}/>}</button><span className="sync-label" role="status"><span className="local-dot"/> {workspace.status.message}</span> <FloatingSelect compact ariaLabel="Display currency" value={currency} onChange={changeCurrency} options={currencies}/></div></header>}
 {inMoney?<MoneyManager data={data} currency={currency} theme={theme} tab={tab} setTab={setTab} onChangeTheme={changeTheme} onChangeCurrency={changeCurrency} onSaveData={save} currencies={currencies} isAdmin={auth.role==='admin'}/>:<><div className="content">{tab==='More'?<div className="mm-list sp-more">
   {spNav.slice(4).map(([id,label,Icon])=><button key={id} className="mm-row" type="button" onClick={()=>navigate(id)}>
     <span className="mm-row-icon inflow"><Icon size={17} strokeWidth={1.9}/></span>
