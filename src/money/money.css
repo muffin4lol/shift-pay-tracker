@@ -167,8 +167,13 @@ main { transition: margin-left 0.2s ease, width 0.2s ease; }
 
 .rail-divider { display: none; }
 .nav-label-active { margin: 14px 10px 8px; font-size: 9.5px; letter-spacing: 1.4px; }
-.nav-active-list { display: grid; gap: 4px; }
-.nav-active-list button { height: 39px; padding: 9px 12px; font-size: 13px; border-radius: 10px; gap: 11px; }
+.sync-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sync-label .local-dot { flex-shrink: 0; }
+@media (width > 680px) {
+  .nav-active-list { display: grid; gap: 4px; }
+  .nav-active-list button { height: 39px; padding: 9px 12px; font-size: 13px; border-radius: 10px; gap: 11px; }
+  .app:not(.sidebar-collapsed) main { margin-left: 238px; width: calc(100% - 238px); }
+}
 .nav-active-list button.active { background: var(--mm-soft); color: var(--mm-text); font-weight: 600; }
 .nav-active-list button.active svg { color: var(--mm-inflow); }
 .aside-bottom { padding-top: 20px; }
@@ -1051,18 +1056,37 @@ aside.is-collapsed .aside-bottom {
 }
 
 @media (max-width: 680px) {
-  header.unified-topbar { height: 60px; padding: 0 17px; }
+  header.unified-topbar { min-height: 60px; height: auto; padding: 8px 17px; gap: 8px; }
+  .unified-topbar .mm-topbar-left { flex-shrink: 0; }
+  .unified-topbar .header-right { justify-content: flex-end; flex-wrap: nowrap; min-width: 0; }
+  .unified-topbar .floating-select { flex-shrink: 0; }
+  .unified-topbar .sync-label { overflow-wrap: anywhere; }
+  @media (max-width: 370px) {
+    header.unified-topbar { padding-inline: 10px; }
+    .unified-topbar .mm-topbar-title { font-size: 17px; }
+    .unified-topbar .header-right { gap: 3px; }
+  }
   .content { padding: 20px 17px 0; }
   .mm-card { border-radius: 22px; }
   .nav-mobile-mm { display: inline-flex; }
   .sidebar-head, .ws-switcher, .ws-rail-trigger, .rail-divider, .nav-label-active, .ws-popover, .rail-tooltip { display: none !important; }
-  aside, aside.is-collapsed { width: 100%; padding: 5px 7px; height: 65px; overflow: visible; }
+  .app { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+  .app main { min-width: 0; padding-bottom: calc(65px + var(--safe-bottom)); transition: none; }
+  .app aside {
+    width: 100%; padding: 5px 4px calc(5px + var(--safe-bottom));
+    height: calc(65px + var(--safe-bottom)); overflow: visible;
+    border-right: 0; transition: none;
+  }
+  .nav-active-list { display: flex; width: 100%; height: 100%; gap: 2px; }
+  .nav-active-list button {
+    min-width: 0; flex: 1 1 0; padding: 6px 0 0; gap: 6px;
+    justify-content: flex-start; line-height: 10px; border-radius: 9px;
+  }
+  .nav-active-list button svg { flex-shrink: 0; }
   .app.sidebar-collapsed main { margin-left: 0; width: 100%; }
-  aside.is-collapsed .nav-active-list { flex-direction: row; justify-content: space-between; gap: 0; }
-  aside.is-collapsed .nav-active-list button { width: auto; height: auto; flex: 1; padding: 7px 4px; flex-direction: column; }
   /* Hide desktop sidebar & topbar when inside Money Manager on mobile */
   .app.in-money aside { display: none; }
-  .app.in-money main { margin-left: 0; width: 100%; padding-bottom: 104px; background: var(--mm-app); min-height: 100dvh; }
+  .app.in-money main { margin-left: 0; width: 100%; padding-bottom: calc(104px + var(--safe-bottom)); background: var(--mm-app); min-height: 100dvh; }
   .app.in-money .mm-topbar { display: none; }
   .app.in-money .mm-wrap { padding: 14px 16px 28px; }
 
@@ -1143,7 +1167,7 @@ aside.is-collapsed .aside-bottom {
     justify-content: center;
     position: fixed;
     right: 16px;
-    bottom: 92px;
+    bottom: calc(92px + var(--safe-bottom));
     width: 56px;
     height: 56px;
     padding: 0;
@@ -1163,7 +1187,7 @@ aside.is-collapsed .aside-bottom {
     position: fixed;
     left: 16px;
     right: 16px;
-    bottom: 16px;
+    bottom: calc(16px + var(--safe-bottom));
     height: 62px;
     padding: 6px;
     border-radius: 999px;
@@ -1175,6 +1199,8 @@ aside.is-collapsed .aside-bottom {
     z-index: 30;
   }
   .mm-mobile-nav button {
+    min-width: 0;
+    justify-content: center;
     flex: 1;
     height: 50px;
     padding: 4px 2px;
