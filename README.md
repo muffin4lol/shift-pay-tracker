@@ -1,11 +1,9 @@
-# Shift Pay — Phase 1
+# Shift Pay — Phase 1 & Phase 2 (Money Manager)
 
 [![Live App](https://img.shields.io/badge/Live%20App-shift--pay--tracker-254e41?style=flat-square)](https://muffin4lol.github.io/shift-pay-tracker/)
-[![License / Source](https://img.shields.io/badge/Phase-1%20Release-79caa4?style=flat-square)](https://github.com/muffin4lol/shift-pay-tracker)
+[![Release](https://img.shields.io/badge/Phase-2%20Money%20Manager-38c172?style=flat-square)](https://github.com/muffin4lol/shift-pay-tracker)
 
-**Shift Pay** is a responsive React + Vite + Tailwind web app for tracking shifts, hourly rates, estimated gross earnings, payslips, and actual payouts—with optional Supabase cloud sync, offline caching, and zero third-party analytics.
-
-This marks the official **Phase 1 release** of Shift Pay.
+**Shift Pay** is a responsive React + Vite + Tailwind web app that brings **Shift Pay Tracking (Phase 1)** and a **Manual Money Manager (Phase 2)** together in one private workspace — with optional Supabase cloud sync, offline caching, unified Lucide `1.9` icons, and zero third-party analytics or bank linking.
 
 - **Live website:** https://muffin4lol.github.io/shift-pay-tracker/
 - **Source repository:** https://github.com/muffin4lol/shift-pay-tracker
@@ -13,15 +11,51 @@ This marks the official **Phase 1 release** of Shift Pay.
 
 ---
 
-## Roadmap — Coming Soon
+## Privacy First — 100% Manual Tracking
 
-> **Upcoming Releases: Income-Based Money Manager**
+> **No bank integrations. No open-banking logins. No third-party trackers.**
 >
-> Phase 1 focuses on accurate shift tracking, pay estimation, and payout reconciliation. Upcoming releases will expand Shift Pay into a **money manager built around your tracked income**, helping you plan, track, and manage where your pay goes—coming soon.
+> All Money Manager wallets, accounts, expenses, income, transfers, budgets, and CSV imports are recorded manually and stored strictly in your browser (`localStorage`) — or synced securely to your own private workspace if Supabase accounts are enabled.
 
 ---
 
-## Features
+## Phase 2 — Money Manager Features
+
+Access **Money Manager** directly from the **MONEY MANAGER** section in the desktop sidebar, or tap **Money** on mobile to open the native floating-pill interface.
+
+### Money Manager Home & Overview
+- **7-card desktop dashboard** — **Total Wealth**, **Cash Flow**, **Expenses**, **Income**, **Scheduled** calendar, **Recent transactions**, and **Total budget** liquid-wave gauge, plus a manual **Accounts** summary card.
+- **Overview analytics** — Radial **Expenses** donut chart with floating `%` callout badges, grouped **Cash Flow** (`Inflow` / `Outflow`) bar chart with hover tooltips, cumulative **Income** area chart, and upcoming **Scheduled** summary.
+- **Smart empty states** — Guided setup prompts with **Add Manual Account** and a mobile curved arrow pointing straight to the floating `+` button.
+
+### Manual Accounts & Wealth
+- **Multi-wallet tracking** — Add, edit, and delete **Checking**, **Wallet / Cash**, **Savings**, and **Credit Card** accounts with opening balances.
+- **Trend ranges** — Interactive **Total Wealth** area chart with `7D`, `1M`, `1Y`, and `MAX` range switchers and hover tooltips.
+- **Currency isolation** — Balances and totals isolate the active display currency (`EUR`, `GBP`, `USD`, `CAD`, `AUD`) without silent conversion.
+
+### Transactions, Transfers & Shift Pay Bridge
+- **Add / Edit entries** — Unified `Income | Expenses | Transfer` modal / mobile bottom sheet with large emerald-framed amount input, consistent `FloatingSelect` and `FloatingDatePicker` controls, optional notes, and one-step recurrence setup.
+- **Net-zero transfers** — Move money between manual accounts without inflating monthly income or expense totals.
+- **Shift Pay Payout → Income bridge** — Detects recorded Phase 1 payouts not yet logged in Money Manager and imports them into your manual wallet as **Shift Pay** income with one click (preventing duplicate imports).
+- **Search & filters** — Full ledger with live search, type pills (`All`, `Income`, `Expenses`, `Transfers`), category & account filters, and formula-safe **Export CSV**.
+
+### Budgets & Liquid-Wave Gauge
+- **Total budget circle** — Interactive circular **liquid-wave progress gauge** (emerald waves with high-contrast text in both Dark and Light modes, shifting to amber near `90%` and red when over budget).
+- **Custom budget cycle** — Pick any monthly start day from **Day 1** to **Day 28**.
+- **Category budgets** — Set, edit, and delete monthly category limits with progress bars and live over-budget alerts inside the notification bell.
+
+### Scheduled Payments & Local CSV Import
+- **Recurring calendar** — Track `weekly`, `monthly`, and `yearly` bills or income on a monthly calendar grid with net totals, edit/delete actions, and one-click **Log** to post an occurrence into transactions.
+- **In-browser CSV import** — Parse `.csv` statements locally (requires `Date` and `Amount` columns; negative = expense, positive = income) with automatic duplicate detection and checkbox selection before importing.
+
+### Categories, Quick Command Palette & Mobile UI
+- **Custom categories** — Add and remove expense or income categories with custom color swatches.
+- **Keyboard shortcuts** — Press **`⌘K` / `Ctrl+K`** for the quick-search **Command Palette** and **`N`** to add a transaction on desktop.
+- **Native floating-pill mobile UI (`390px`)** — Floating circular top controls (`Bell`, `Search`, `Filter`, joined `[Filter | Search]` pill on Overview, `+` on Budgets), frosted glass **5-tab floating pill bar** (`Home`, `Accounts`, `Overview`, `Budgets`, `More`), floating green **`+` FAB**, and a **More** hub linking Phase 2 and Phase 1 screens.
+
+---
+
+## Phase 1 — Shift Pay Features
 
 ### Overview Dashboard
 - **Shared month-only filter (`Filter by month`)** — Pick **`All time`**, the current/previous month, or any month with recorded shifts. One selection updates earnings, the projection card, and the shift list together.
@@ -59,13 +93,15 @@ This marks the official **Phase 1 release** of Shift Pay.
 - **Admin panel** — Admin-only access whitelist management (add/revoke/roles) and audit history.
 
 ### Unified UI & Accessibility
-- **Light & Dark themes** — Persistent theme toggle across desktop (`1440px`) and mobile (`390px`) with bottom mobile navigation and zero layout shift.
+- **Uniform Lucide `1.9` icon system** — Consistent `strokeWidth={1.9}` icons across both Phase 1 Shift Pay and Phase 2 Money Manager.
+- **Light & Dark themes** — Persistent theme toggle across desktop (`1440px`) and mobile (`390px`) with zero layout shift.
 - **Custom floating controls** — Consistent top-layer-safe `FloatingSelect`, `FloatingDatePicker`, and `FloatingTimePicker` (24-hour scrollable hour/minute columns) across forms and modals, with keyboard navigation, `Escape` focus restore, and single-open popover coordination.
 
 ---
 
-## How to Use Shift Pay
+## How to Use
 
+### Shift Pay (Phase 1)
 1. **Set up your hourly rates** — Open **Settings → Add rate**. Add an optional job/employer name, choose a rate name (`Weekday Pay`, `Weekend Pay`, `Sunday Pay`, or `Other Pay`), enter your hourly amount, and select your currency.
 2. **Check public holidays** — Review **Settings → Public holidays** and add or remove dates as needed for your workplace.
 3. **Log shifts** —
@@ -77,8 +113,15 @@ This marks the official **Phase 1 release** of Shift Pay.
 5. **Reconcile payouts** —
    - Open **Payouts → Record payout** to enter a payment manually, or click **Import a payslip PDF** to extract and review fields locally in your browser.
    - Check the reconciliation table for any difference between estimated gross pay and recorded net payouts.
-6. **Back up regularly** — Go to **Settings → Your data, in your hands** to download a **JSON backup** (for restoring) or **Export CSV** (for spreadsheets).
-7. **Sync across devices (optional)** — On account-enabled deployments, sign in under **Account** to sync your profile, preferences, shifts, rates, and payouts across devices.
+
+### Money Manager (Phase 2)
+1. **Open Money Manager** — Select **Home** under **MONEY MANAGER** in the sidebar (or tap **Money** on mobile).
+2. **Create manual accounts** — Go to **Accounts → Add manual account** to add your checking, wallet/cash, savings, or credit card accounts with opening balances.
+3. **Import Shift Pay payouts (optional)** — Click **Import to Income** on the Home or Transactions banner to bring existing Phase 1 payouts into your manual wallet with one click.
+4. **Log spending, income & transfers** — Click **Add Transaction** (or press **`N`**, or tap the floating green **`+`** on mobile) to record entries manually, or upload a `.csv` file under **CSV Import**.
+5. **Set your budget** — Open **Budgets** to configure your monthly **Total budget** target, cycle start day (`1–28`), and per-category limits.
+6. **Manage bills & recurring pay** — Use **Scheduled** to track recurring bills or weekly pay on the calendar and click **Log** when paid.
+7. **Back up & sync** — Both Shift Pay and Money Manager travel together in **Settings → Download JSON backup** and optional Supabase cloud sync (no SQL migration required).
 
 ---
 
@@ -128,7 +171,13 @@ Every push to `main` runs `.github/workflows/deploy.yml` to test, build, and dep
 
 ```text
 .github/workflows/deploy.yml   Test, build, and deploy workflow (GitHub Pages)
-src/main.jsx                   App shell, navigation, views, and modals
+src/main.jsx                   App shell, unified sidebar navigation, Phase 1 views, and modals
+src/money/                     Phase 2 Money Manager
+  model.js                     Data model, validation, integer-cent math, CSV parser, Payout bridge
+  MoneyCharts.jsx              Wealth area, Cash Flow bars, radial Expenses donut, liquid-wave gauge
+  MoneyManager.jsx             Desktop + native floating-pill mobile Money Manager screens
+  MoneyModals.jsx              Transaction/Transfer sheet, accounts, budgets, recurring, ⌘K palette
+  money.css                    Light/Dark design tokens, responsive cards, floating pill nav & FAB
 src/EarningsReport.jsx         Month-filtered earnings summary card
 src/WeeklyShiftForm.jsx        Weekly roster entry with fixed Sunday rate override
 src/PayslipImport.jsx          In-browser payslip PDF review and import flow
@@ -147,7 +196,7 @@ supabase/                      Database schema migrations and RLS policies
 
 ---
 
-## Phase History & Next Steps
+## Phase History
 
-- **Phase 1 (Current Release):** Complete shift tracking, weekly roster entry with fixed Sunday rate override, Overview month-only filter and Monthly Pay Projection, local payslip PDF import, payout reconciliation, multi-currency rates, unified floating UI controls, light/dark mode, backups, optional Supabase accounts/cloud sync, and admin access controls.
-- **Upcoming Releases:** **Money Manager** built on top of your tracked Shift Pay income *(coming soon)*.
+- **Phase 2 (Current Release — Money Manager):** 100% manual personal money manager integrated with Shift Pay — 7-card dashboard, manual wallets, net-zero transfers, Shift Pay Payout → Income bridge, radial Expenses donut, liquid-wave Total Budget gauge, custom budget cycles, category budgets & over-budget alerts, recurring payment calendar, local CSV import with duplicate detection, `⌘K` Command Palette, native floating-pill mobile UI (`Home / Accounts / Overview / Budgets / More` + `+` FAB), and uniform Lucide `1.9` icons across both phases.
+- **Phase 1:** Complete shift tracking, weekly roster entry with fixed Sunday rate override, Overview month-only filter and Monthly Pay Projection, local payslip PDF import, payout reconciliation, multi-currency rates, unified floating UI controls, light/dark mode, backups, optional Supabase accounts/cloud sync, and admin access controls.

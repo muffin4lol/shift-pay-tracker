@@ -1,3 +1,13 @@
+## Shift Pay — Phase 2 (Money Manager) Release
+
+Released: 1 January 2027
+
+- Launched the **100% manual Money Manager** directly inside Shift Pay with zero bank integrations, zero bank logos, and zero SQL migrations required (`data.money` travels inside existing local storage, JSON backups, and Supabase cloud sync).
+- Added **Desktop (`1440px`)** screens: 7-card **Home** dashboard + manual **Accounts** summary, **Accounts** wealth area chart (`7D | 1M | 1Y | MAX`), **Overview** analytics, **Budgets** with custom cycle days (`1–28`) & category limits, **Scheduled** recurring calendar, **Transactions** ledger with filters & CSV export, in-browser **CSV Import** with duplicate detection, **Categories & Settings**, and **`⌘K` Command Palette** + **`N`** quick-add shortcut.
+- Added **Mobile (`390px`)** native floating-pill UI: circular floating top controls, frosted glass **5-tab floating pill bar** (`Home`, `Accounts`, `Overview`, `Budgets`, `More`), floating green **`+` FAB**, bottom-sheet Transaction / Transfer entry, empty-state curved arrow aimed at `+`, and **More** hub linking Phase 2 and Phase 1 screens.
+- Added SVG visualizations: `WealthAreaChart` with hover tooltips and unclipped endpoint dot, `CashFlowBarsChart`, radial `ExpensesDonutChart` with floating `%` callouts, and `LiquidWaveGauge` with high-contrast Dark & Light emerald waves and amber/red over-budget states.
+- Added one-click **Shift Pay Payout → Income bridge** preventing duplicate imports, unified **Lucide `1.9`** icons across both phases, and `11` new regression tests (`91/91` passing).
+
 ## Shift Pay — Phase 1 Official Release
 
 Released: 1 January 2027
