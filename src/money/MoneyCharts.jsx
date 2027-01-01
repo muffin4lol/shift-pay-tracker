@@ -310,7 +310,7 @@ export function LiquidWaveGauge({ spent = 0, budget = 0, currency = 'EUR', size 
         {hasBudget ? (
           <small>{rawPct}% of {formatMoney(budget, currency, { compact: true })}</small>
         ) : onSetBudget ? (
-          <button type="button" className="mm-wave-cta" onClick={onSetBudget}>
+          <button type="button" className="mm-wave-cta" onClick={(e) => { e.stopPropagation(); onSetBudget(); }}>
             Set budget
           </button>
         ) : (

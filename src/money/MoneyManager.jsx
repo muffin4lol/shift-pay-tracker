@@ -292,6 +292,25 @@ export default function MoneyManager({
   };
 
   const viewTitle = MM_TITLES[tab] || 'Home';
+  const cardOpenProps = (targetTab, label) => ({
+    className: 'mm-card mm-card-interactive',
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': `Open ${label} details`,
+    onClick: () => setTab(targetTab),
+    onKeyDown: (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setTab(targetTab);
+      }
+    },
+  });
+  const cardMorePill = (restText = 'More') => (
+    <span className="mm-card-more-pill" aria-hidden="true">
+      <span className="mm-more-rest">{restText} <ChevronRight size={13} strokeWidth={1.9} /></span>
+      <span className="mm-more-hover">Open details →</span>
+    </span>
+  );
 
   return (
     <div className="mm-shell">
@@ -481,15 +500,13 @@ export default function MoneyManager({
             ) : (
               <>
                 <div className="mm-grid-2">
-                  <section className="mm-card">
+                  <section {...cardOpenProps('MM:Accounts', 'Total Wealth')}>
                     <div className="mm-card-head">
                       <div>
                         <p className="mm-card-title">Total Wealth <span>Month</span></p>
                         <div className="mm-big-val">{formatMoney(wealth, currency)}</div>
                       </div>
-                      <button type="button" className="mm-card-more" onClick={() => setTab('MM:Accounts')}>
-                        More <ChevronRight size={14} strokeWidth={1.9} />
-                      </button>
+                      {cardMorePill('More')}
                     </div>
                     <span className={`mm-delta ${wSeries.change >= 0 ? 'pos' : 'neg'}`}>
                       {formatMoney(wSeries.change, currency, { plus: true })} · {wSeries.changePct >= 0 ? '+' : ''}{wSeries.changePct}%
@@ -497,15 +514,13 @@ export default function MoneyManager({
                     <WealthAreaChart id="home-w" points={wSeries.points} currency={currency} height={124} />
                   </section>
 
-                  <section className="mm-card">
+                  <section {...cardOpenProps('MM:Overview', 'Cash Flow')}>
                     <div className="mm-card-head">
                       <div>
                         <p className="mm-card-title">Cash Flow <span>Month</span></p>
                         <div className="mm-big-val">{formatMoney(summary.net, currency, { plus: true })}</div>
                       </div>
-                      <button type="button" className="mm-card-more" onClick={() => setTab('MM:Overview')}>
-                        More <ChevronRight size={14} strokeWidth={1.9} />
-                      </button>
+                      {cardMorePill('More')}
                     </div>
                     <div className="mm-flow-pills">
                       <span className="in">+ {formatMoney(summary.inflow, currency, { compact: true })}</span>
@@ -514,15 +529,13 @@ export default function MoneyManager({
                     <CashFlowBarsChart buckets={summary.buckets} currency={currency} height={116} />
                   </section>
 
-                  <section className="mm-card">
+                  <section {...cardOpenProps('MM:Overview', 'Expenses')}>
                     <div className="mm-card-head">
                       <div>
                         <p className="mm-card-title">Expenses <span>Month</span></p>
                         <div className="mm-big-val">{formatMoney(summary.outflow, currency)}</div>
                       </div>
-                      <button type="button" className="mm-card-more" onClick={() => setTab('MM:Overview')}>
-                        More <ChevronRight size={14} strokeWidth={1.9} />
-                      </button>
+                      {cardMorePill('More')}
                     </div>
                     <span className={`mm-delta ${summary.expenseDeltaPct !== null ? (summary.expenseDeltaPct <= 0 ? 'pos' : 'neg') : ''}`}>
                       {summary.expenseDeltaPct !== null ? `${summary.expenseDeltaPct > 0 ? '+' : ''}${summary.expenseDeltaPct}% vs ${summary.prevPeriod.shortLabel}` : 'No previous period'}
@@ -531,15 +544,13 @@ export default function MoneyManager({
                     {!summary.expensesByCategory.length && <p className="mm-empty-caption">No expenses in this period</p>}
                   </section>
 
-                  <section className="mm-card">
+                  <section {...cardOpenProps('MM:Overview', 'Income')}>
                     <div className="mm-card-head">
                       <div>
                         <p className="mm-card-title">Income <span>Month</span></p>
                         <div className="mm-big-val">{formatMoney(summary.inflow, currency)}</div>
                       </div>
-                      <button type="button" className="mm-card-more" onClick={() => setTab('MM:Overview')}>
-                        More <ChevronRight size={14} strokeWidth={1.9} />
-                      </button>
+                      {cardMorePill('More')}
                     </div>
                     <span className={`mm-delta ${summary.incomeDeltaPct !== null ? (summary.incomeDeltaPct >= 0 ? 'pos' : 'neg') : ''}`}>
                       {summary.incomeDeltaPct !== null ? `${summary.incomeDeltaPct > 0 ? '+' : ''}${summary.incomeDeltaPct}% vs ${summary.prevPeriod.shortLabel}` : 'No previous period'}
@@ -549,22 +560,18 @@ export default function MoneyManager({
                 </div>
 
                 <div className="mm-grid-home-bottom">
-                  <section className="mm-card">
+                  <section {...cardOpenProps('MM:Scheduled', 'Scheduled')}>
                     <div className="mm-card-head">
                       <p className="mm-card-title">Scheduled <span>{summary.period.label}</span></p>
-                      <button type="button" className="mm-card-more" onClick={() => setTab('MM:Scheduled')}>
-                        More <ChevronRight size={14} strokeWidth={1.9} />
-                      </button>
+                      {cardMorePill('More')}
                     </div>
                     {renderCalendar()}
                   </section>
 
-                  <section className="mm-card">
+                  <section {...cardOpenProps('MM:Transactions', 'Recent transactions')}>
                     <div className="mm-card-head">
                       <p className="mm-card-title">Recent transactions</p>
-                      <button type="button" className="mm-card-more" onClick={() => setTab('MM:Transactions')}>
-                        Show all <ChevronRight size={14} strokeWidth={1.9} />
-                      </button>
+                      {cardMorePill('Show all')}
                     </div>
                     <div className="mm-list">
                       {summary.transactions.slice(0, 5).map((t) => txRow(t, false))}
@@ -576,10 +583,10 @@ export default function MoneyManager({
                 </div>
 
                 <div className="mm-grid-2">
-                  <section className="mm-card">
+                  <section {...cardOpenProps('MM:Budgets', 'Total budget')}>
                     <div className="mm-card-head">
                       <p className="mm-card-title">Total budget</p>
-                      <button type="button" className="mm-cycle-link" onClick={() => setModal({ type: 'totalBudget' })}>
+                      <button type="button" className="mm-cycle-link" onClick={(e) => { e.stopPropagation(); setModal({ type: 'totalBudget' }); }}>
                         Monthly · from {money.cycleDay}.
                       </button>
                     </div>
@@ -596,12 +603,10 @@ export default function MoneyManager({
                     </div>
                   </section>
 
-                  <section className="mm-card">
+                  <section {...cardOpenProps('MM:Accounts', 'Accounts')}>
                     <div className="mm-card-head">
                       <p className="mm-card-title">Accounts <span>{curAccounts.length} manual</span></p>
-                      <button type="button" className="mm-card-more" onClick={() => setTab('MM:Accounts')}>
-                        Manage <ChevronRight size={14} strokeWidth={1.9} />
-                      </button>
+                      {cardMorePill('Manage')}
                     </div>
                     <div className="mm-list">
                       {curAccounts.slice(0, 4).map((a) => {
@@ -618,7 +623,7 @@ export default function MoneyManager({
                         );
                       })}
                       {!curAccounts.length && (
-                        <button type="button" className="mm-row-cta" onClick={() => setModal({ type: 'account' })}>
+                        <button type="button" className="mm-row-cta" onClick={(e) => { e.stopPropagation(); setModal({ type: 'account' }); }}>
                           <div className="mm-row-icon inflow"><ShieldCheck size={16} strokeWidth={1.9} /></div>
                           <div className="mm-row-body"><strong>Add manual account</strong><small>No bank link needed</small></div>
                         </button>
