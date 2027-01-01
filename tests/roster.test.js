@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildWeeklyShifts} from '../src/roster.js';
+import {irishHolidays} from '../src/pay.js';
 import {initial} from '../src/storage.js';
-const data=initial();data.rates[0].amount=10;
+const data=initial();data.rates[0].amount=10;data.rules.holidays=irishHolidays(2026);
 const days=()=>Array.from({length:7},(_,i)=>({enabled:i<5,start:'09:00',end:'17:00',breakMinutes:30}));
 const roster=(patch={})=>({week:'2026-10-29',name:' Café ',rateId:'default',days:days(),...patch});
 test('one roster creates Monday–Friday shifts and independent snapshots',()=>{

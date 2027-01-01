@@ -122,7 +122,6 @@ Every push to `main` runs `.github/workflows/deploy.yml` to test, build, and dep
 - **Additional technical docs:**
   - Account auth, schema & admin setup: [PHASE2.md](PHASE2.md)
   - Cloud workspace sync & two-device verification: [PHASE3.md](PHASE3.md)
-  - Deployment troubleshooting: [DEPLOYMENT-RECOVERY.md](DEPLOYMENT-RECOVERY.md)
   - Archived Revenue browser-sync prototype (paused, not used in Payouts): [server/README.md](server/README.md)
 
 ---
