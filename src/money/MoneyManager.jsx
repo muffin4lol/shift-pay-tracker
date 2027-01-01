@@ -1125,7 +1125,7 @@ export default function MoneyManager({
         {/* ===== MM: MORE MENU HUB (M07 Mobile) ===== */}
         {tab === 'MM:More' && (
           <div className="mm-list">
-            <small style={{ fontWeight: 600, letterSpacing: '1.4px', fontSize: 10.5, color: 'var(--mm-muted)', padding: '4px 6px' }}>MONEY MANAGER</small>
+            <small style={{ fontWeight: 600, letterSpacing: '1.4px', fontSize: 10.5, color: 'var(--mm-muted)', padding: '4px 6px' }}>MONEY</small>
             {[
               ['MM:Scheduled', Calendar, 'Scheduled Payments', `${sched.items.length} recurring items`],
               ['MM:Transactions', ListFilter, 'All Transactions', 'Full manual ledger & filters'],

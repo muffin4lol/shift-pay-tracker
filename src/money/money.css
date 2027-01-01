@@ -14,6 +14,14 @@
   --mm-outflow: #c94343;
   --mm-info: #2563eb;
   --mm-warn: #b7791f;
+  --panel: var(--mm-card);
+  --bg: var(--mm-app);
+  --text: var(--mm-text);
+  --muted: var(--mm-muted);
+  --line: var(--mm-border);
+  --soft: var(--mm-soft);
+  --green: var(--mm-accent);
+  --primary: var(--mm-primary);
   --mm-wave-back: rgba(56, 193, 114, 0.58);
   --mm-wave-front: #38c172;
   --mm-wave-on-text: #061f13;
@@ -40,6 +48,14 @@
   --mm-outflow: #f06a6a;
   --mm-info: #60a5fa;
   --mm-warn: #f5b14c;
+  --panel: var(--mm-card);
+  --bg: var(--mm-app);
+  --text: var(--mm-text);
+  --muted: var(--mm-muted);
+  --line: var(--mm-border);
+  --soft: var(--mm-soft);
+  --green: var(--mm-accent);
+  --primary: var(--mm-primary);
   --mm-wave-back: rgba(14, 107, 64, 0.72);
   --mm-wave-front: rgba(21, 138, 82, 0.96);
   --mm-wave-on-text: #ffffff;
@@ -50,6 +66,39 @@
   --mm-wave-over-front: #d64949;
   --mm-glass: rgba(32, 43, 41, 0.86);
   --mm-glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* Unified top header & canvas geometry across BOTH Shift Pay and MONEY */
+header.unified-topbar,
+.mm-topbar {
+  height: 68px;
+  border-bottom: 1px solid var(--mm-border);
+  padding: 0 36px;
+  background: var(--mm-sidebar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.content {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 24px 36px 40px;
+}
+.panel,
+.stat,
+.week-card {
+  border-radius: 16px;
+}
+.brand-word {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+}
+.brand-word.brand-money {
+  letter-spacing: 0.7px;
 }
 
 /* Sidebar: Workspace Switcher + Collapsible 64px Icon Rail (Section 10) */
@@ -486,7 +535,7 @@ aside.is-collapsed .aside-bottom {
 .mm-card {
   background: var(--mm-card);
   border: 1px solid var(--mm-border);
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
@@ -1002,6 +1051,9 @@ aside.is-collapsed .aside-bottom {
 }
 
 @media (max-width: 680px) {
+  header.unified-topbar { height: 60px; padding: 0 17px; }
+  .content { padding: 20px 17px 0; }
+  .mm-card { border-radius: 22px; }
   .nav-mobile-mm { display: inline-flex; }
   .sidebar-head, .ws-switcher, .ws-rail-trigger, .rail-divider, .nav-label-active, .ws-popover, .rail-tooltip { display: none !important; }
   aside, aside.is-collapsed { width: 100%; padding: 5px 7px; height: 65px; overflow: visible; }
