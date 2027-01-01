@@ -118,10 +118,8 @@ npm run preview
 Every push to `main` runs `.github/workflows/deploy.yml` to test, build, and deploy to **GitHub Pages** (`dist/`). Pull requests run tests and builds without deploying.
 
 - **Hosting:** GitHub Pages (**Settings → Pages → Build and deployment → Source: GitHub Actions**)
-- **Account-enabled deployments:** Configure public Supabase project variables in GitHub Actions and apply SQL migrations first. Never put service-role keys in frontend code.
-- **Additional technical docs:**
-  - Account auth, schema & admin setup: [PHASE2.md](PHASE2.md)
-  - Cloud workspace sync & two-device verification: [PHASE3.md](PHASE3.md)
+- **Account-enabled deployments:** Configure public Supabase project variables (see `.env.example`) in GitHub Actions and apply the SQL files under `supabase/migrations/` and `supabase/bootstrap-admin.sql`. Never put service-role keys in frontend code.
+- **Additional docs:**
   - Archived Revenue browser-sync prototype (paused, not used in Payouts): [server/README.md](server/README.md)
 
 ---
