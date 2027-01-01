@@ -157,7 +157,7 @@ td{padding:18px 0;border-bottom:1px solid var(--line);vertical-align:middle;heig
 tbody tr:last-child td{border-bottom:0}
 td strong{font-weight:600}
 small{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-weight:400}
-.job-icon{width:36px;height:36px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:var(--green);float:left;margin-right:12px;margin-top:1px}
+.job-icon{width:32px;height:32px;background:var(--soft);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--green);float:left;margin-right:12px;margin-top:2px}
 .bonus{color:var(--green);font-size:10px;font-weight:500}
 .actions{display:flex;gap:4px;justify-content:flex-end}
 .icon{border:0;padding:6px;background:transparent;color:var(--muted);height:auto}
